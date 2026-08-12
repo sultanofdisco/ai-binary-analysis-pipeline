@@ -1,0 +1,124 @@
+{
+  "verifications": [
+    {
+      "candidate_id": "CAND-0001",
+      "provider": "anthropic",
+      "model": "sonnet",
+      "verdict": "reject",
+      "confidence": 0.75,
+      "evidence_location_valid": true,
+      "source_attacker_controlled": false,
+      "sink_security_sensitive": false,
+      "path_reachable": true,
+      "guards_or_sanitizers": [
+        "arg2 is checked non-NULL before this branch is reached (line 237), preventing a NULL-pointer dereference"
+      ],
+      "false_positive_reasons": [
+        "arg2 originates from the process's own command-line arguments (parsed by raspicli_get_command_id / the tool's argv), i.e. it is supplied by the same local user invoking the raspicam CLI, not an untrusted remote/privilege-boundary-crossing attacker",
+        "sscanf returning EOF (-1) here only happens when arg2 is an empty string; the mis-check (tmp==0 vs tmp<=0) causes wantFullScreenPreview to be set to 0 instead of 1, and previewWindow.x/y/width/height simply retain their prior/uninitialized values -- these are plain int fields used later for window geometry, not a buffer size, index, or pointer, so there is no memory-safety or privilege consequence",
+        "Impact is limited to incorrect preview window placement/sizing in a local camera utility, which is a correctness/reliability bug, not a security vulnerability"
+      ],
+      "missing_proof": [
+        "No evidence in the supplied context that previewWindow.x/y/width/height are later used in an unsafe way (e.g., as array indices, allocation sizes, or in pointer arithmetic) that would elevate this from a logic bug to a memory-safety issue",
+        "No evidence that arg2 can be supplied by anything other than the local invoking user's own argv (e.g., no indication this tool runs with elevated privileges on behalf of another principal or parses network-supplied input)"
+      ],
+      "reasoning_summary": "The CodeQL finding is technically accurate: sscanf's return value is checked only via `tmp == 0` / else, so an EOF (-1) result (arg2 == \"\") is mishandled as a partial-success case, leaving previewWindow fields unset instead of falling back to full-screen mode. However this is a CWE-253 correctness bug in command-line argument parsing for a local camera utility, not a security-relevant vulnerability: arg2 is the local user's own CLI input (no attacker/privilege boundary crossed), a prior NULL check already guards against the more severe NULL-dereference case, and the affected fields are plain integer window-geometry values with no shown downstream memory-safety impact. Rejecting as low/no security relevance rather than accepting as a true vulnerability finding."
+    },
+    {
+      "provider": "anthropic",
+      "model": "sonnet",
+      "candidate_id": "CAND-0002",
+      "verdict": "accept",
+      "confidence": 0.55,
+      "evidence_location_valid": true,
+      "source_attacker_controlled": true,
+      "sink_security_sensitive": true,
+      "path_reachable": true,
+      "guards_or_sanitizers": [],
+      "false_positive_reasons": [],
+      "missing_proof": [
+        "Exact declared types of state->duration, state->sample_duration, and state->sample_duration_count are not shown in the provided context (only inferable from the CodeQL rule's own precondition that a narrower-int multiplication is cast to a wider long/long long type).",
+        "Downstream usage of state->duration (e.g., whether it later drives buffer sizing, seek offsets, or allocation) is not shown, so full security impact beyond CWE-190 overflow classification is not directly demonstrated.",
+        "The implementation of mp4_read_sample_table() that populates sample_duration/sample_duration_count from the STTS box is not shown, so direct attacker control is inferred from naming/structure rather than confirmed by code."
+      ],
+      "reasoning_summary": "Line 1662 in the supplied context exactly matches the candidate's cited excerpt: `state->duration += state->sample_duration * state->sample_duration_count;`, inside a loop iterating over STTS (sample-time-to-sample) table entries populated via mp4_read_sample_table() while parsing an MP4 file. This is a classic CWE-190 pattern (CodeQL rule cpp/integer-multiplication-cast-to-long, high precision): a multiplication of two narrower fields is performed before being added into a presumably wider accumulator, so the multiplication itself can overflow before/while being widened. Field naming and control flow strongly imply sample_duration and sample_duration_count are parsed directly from box data in an untrusted MP4 file, making the source attacker-controlled in a typical demuxer threat model, and there is no visible bounds check or clamp on these values before the multiplication (no guards present in the shown excerpt). The path from table entry parsing to the multiplication is directly reachable in normal parsing flow. However, the exact type declarations and the downstream consumption of state->duration are not present in the supplied context, so the precise blast radius (e.g., whether it can drive an out-of-bounds condition elsewhere) is not proven — only the overflow itself and its CWE-190 classification are established with reasonable confidence from the given evidence."
+    },
+    {
+      "provider": "anthropic",
+      "model": "sonnet",
+      "candidate_id": "CAND-0014",
+      "verdict": "reject",
+      "confidence": 0.55,
+      "evidence_location_valid": true,
+      "source_attacker_controlled": false,
+      "sink_security_sensitive": true,
+      "path_reachable": false,
+      "guards_or_sanitizers": [
+        "Line 59-61 perform additional bound checks against fdt/end/totalsize before the memmove on line 63, providing partial redundancy even if line 57's check were theoretically compromised",
+        "The idiom (p+oldlen)<p as a one-past-end overflow guard is the standard, long-standing pattern used throughout upstream dtc/libfdt and is not unique or newly introduced here"
+      ],
+      "false_positive_reasons": [
+        "CWE-758 here flags theoretical reliance on undefined pointer-overflow behavior, not a demonstrated exploit; CodeQL's own security_severity score (2.1) is very low, indicating the tool itself treats this as low-risk/informational",
+        "No proof is given that any compiler in this project's actual toolchain/build flags eliminates this check in practice; in real-world GCC/Clang this specific one-past-end comparison pattern has not been shown to be optimized away",
+        "Source and sink are the same single line (the check itself) rather than a demonstrated flow from attacker input through the check to the memmove sink at line 63; no caller context is provided to show oldlen/splicepoint actually originate from unvalidated external FDT blob data reaching this function",
+        "This is the standard, unmodified upstream libfdt idiom used pervasively across the codebase for decades without a track record of exploitation from this specific pattern"
+      ],
+      "missing_proof": [
+        "Evidence that fdt_splice_'s oldlen/newlen/splicepoint parameters are attacker-controlled in this codebase (i.e., a traced path from an external FDT-parsing entry point through fdt_splice_mem_rsv_ or similar callers)",
+        "Evidence (compiler version/flags, e.g. -fstrict-overflow) that the specific pointer-overflow check on line 57 is actually eliminated by the compiler used to build this project",
+        "Confirmation that no earlier validation (e.g., fdt_totalsize bounds checks before splice is invoked) already constrains oldlen so the overflow condition is unreachable in practice"
+      ],
+      "reasoning_summary": "The candidate correctly locates a genuine libfdt idiom at fdt_rw.c:57 that technically relies on pointer-overflow comparison, which is undefined behavior in C (CWE-758). However, this is the standard, unmodified upstream dtc/libfdt pattern used throughout the codebase, and CodeQL's own security_severity (2.1) marks it low-risk. The supplied context shows no proof of (a) attacker control over oldlen/splicepoint at this call site, or (b) that any compiler in this project's build actually strips the check, turning a theoretical UB concern into an exploitable path to the memmove sink on line 63. Additional bound checks on lines 59-61 offer some redundancy. Given the well-established, benign nature of this idiom and the lack of a demonstrated concrete exploitation path, this is assessed as a false positive/non-actionable finding rather than a genuine vulnerability."
+    },
+    {
+      "provider": "anthropic",
+      "model": "sonnet",
+      "candidate_id": "CAND-0056",
+      "verdict": "needs_more_context",
+      "confidence": 0.35,
+      "evidence_location_valid": true,
+      "source_attacker_controlled": false,
+      "sink_security_sensitive": true,
+      "path_reachable": false,
+      "guards_or_sanitizers": [
+        "fdt_rw.c:164 upper-bound check `n >= fdt_num_mem_rsv(fdt)` rejects too-large n",
+        "fdt_rw.c:57 pointer-overflow/upper-bound check `(p+oldlen) < p || (p+oldlen) > end`",
+        "fdt_rw.c:59 lower-bound check `p < (char *)fdt` rejects sufficiently negative n (n <= -3 under the assumed 40-byte header / 16-byte entry layout)"
+      ],
+      "false_positive_reasons": [
+        "Attacker control of n is explicitly unproven — the candidate itself states caller code invoking fdt_del_mem_rsv() with attacker-influenced n is 'not shown in this batch'; n is a plain int parameter of a library API and could originate entirely from trusted/internal callers (e.g. a bounded loop index) in the real codebase.",
+        "The bypass math depends on off_mem_rsvmap being exactly 40 and sizeof(fdt_reserve_entry) being exactly 16, but the struct fdt_header layout and fdt_reserve_entry definition are not present in the supplied context — this is an assumed, not verified, invariant.",
+        "fdt_mem_rsv_w_() itself, which computes the pointer from n, is not shown; it's possible that function (or a macro it expands to) performs its own bounds/sign check before returning a pointer, which would neutralize the finding.",
+        "The claim depends on the exact arithmetic order (off_mem_rsvmap + n*sizeof(entry)) matching what the candidate assumes; without the actual definition this is inferred rather than confirmed."
+      ],
+      "missing_proof": [
+        "Definition of fdt_mem_rsv_w_() (and any macro/inline it wraps, e.g. fdt_mem_rsv_()) to confirm the exact pointer arithmetic and whether it performs any validation of n",
+        "Definition/size of struct fdt_header (to confirm off_mem_rsvmap offset) and struct fdt_reserve_entry (to confirm sizeof == 16) referenced by this file but not included in the batch",
+        "At least one real call site showing fdt_del_mem_rsv() invoked with an attacker/externally-influenced n value, to establish source attacker-controllability rather than inferring it from the public API signature alone",
+        "Definition of fdt_num_mem_rsv() to confirm it returns a value consistent with the assumed entry layout"
+      ],
+      "reasoning_summary": "The cited excerpts (fdt_rw.c:158-168 and :52-64) match the supplied context exactly, and the logic gap described — an upper-bound-only check on n at line 164 combined with a lower-bound check at line 59 that only catches p < fdt — is internally consistent given the candidate's assumed 40-byte header / 16-byte reserve-entry layout. However, three load-bearing facts are unproven in the supplied batch: (1) the actual pointer arithmetic inside fdt_mem_rsv_w_(), which is not shown and could itself validate or clamp n; (2) the concrete struct fdt_header/fdt_reserve_entry layout the exploit math depends on; and (3) any real caller that passes attacker-controlled data into n — the candidate explicitly concedes this is absent. Per the validation policy, since a fact required for full acceptance (attacker control of the source, and the exact downstream pointer arithmetic) is not proven by the provided context, this should be marked needs_more_context rather than accepted or outright rejected — the guard at line 59 does appear to correctly reject the more extreme negative values, so this is a narrow, plausible-but-unconfirmed gap rather than a clearly disprovable claim."
+    },
+    {
+      "provider": "anthropic",
+      "model": "sonnet",
+      "candidate_id": "CAND-0015",
+      "verdict": "reject",
+      "confidence": 0.95,
+      "evidence_location_valid": true,
+      "source_attacker_controlled": true,
+      "sink_security_sensitive": false,
+      "path_reachable": true,
+      "guards_or_sanitizers": [
+        "Line 184: `if (sscanf(...) != 3)` returns false immediately unless sscanf reports exactly 3 successful conversions",
+        "The format string \"HTTP/%u.%u %u\" contains exactly 3 conversion specifiers (major_version, minor_version, status_code), so a return value of 3 guarantees all three variables were written before line 190 reads them"
+      ],
+      "false_positive_reasons": [
+        "The CodeQL alert message references a threshold of 'at least 4', which does not match this call site's 3-specifier format string — the check `!= 3` is the correct and sufficient guard for 3 conversions, not a partial/incorrect guard",
+        "major_version and minor_version (read at line 190) are among the first 3 %u conversions in the format string, so they are covered by the existing != 3 check; there is no code path where line 190 executes with an unwritten variable"
+      ],
+      "missing_proof": [],
+      "reasoning_summary": "Evidence at containers/io/io_http.c:184 and :190 matches the supplied context exactly. The sscanf call has exactly 3 conversion specifiers (%u.%u %u mapping to major_version, minor_version, status_code), and the guard `if (sscanf(...) != 3) { ...; return false; }` ensures execution only reaches line 190 when all 3 variables were successfully written. The CodeQL alert text's reference to a return value of 'at least 4' does not correspond to this 3-specifier call, indicating the rule's generic message doesn't fit this instance. There is no missing-check condition: the existing guard fully protects the reads at line 190. This is a false positive caused by CodeQL likely misjudging the guard threshold relative to the actual format string, not an unguarded read of uninitialized data. Sink is also not memory-unsafe (uninitialized read of stack `unsigned int`, used only in a comparison/log), so even if the guard were imperfect, exploitability would be low (undefined-value log/branch), not a serious security sink."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "findings": [
+    {
+      "local_id": "F1",
+      "title": "Integer overflow in mem_rsv_size computation can defeat fdt_open_into's bufsize safety check",
+      "cwe": "CWE-190",
+      "category": "resource_amplification_and_forward_progress",
+      "severity_score": 7,
+      "exploitability_score": 3,
+      "confidence_score": 0.35,
+      "source": {
+        "file": "opensrc/helpers/libfdt/fdt_rw.c",
+        "line": 414,
+        "description": "mem_rsv_size is derived from fdt_num_mem_rsv(fdt), a value parsed from the attacker-controlled/untrusted source FDT blob passed into fdt_open_into"
+      },
+      "sink": {
+        "file": "opensrc/helpers/libfdt/fdt_rw.c",
+        "line": 442,
+        "description": "bufsize < newsize check is meant to guarantee the caller-supplied buffer is large enough for the reordered tree, but newsize is built from a value (mem_rsv_size) that can silently wrap in 32-bit signed arithmetic"
+      },
+      "path": [
+        "fdt_open_into() reads fdt_num_mem_rsv(fdt) from the untrusted source blob (line 414)",
+        "mem_rsv_size = (fdt_num_mem_rsv(fdt)+1) * sizeof(struct fdt_reserve_entry) computed as a 32-bit int multiply (lines 414-415)",
+        "mem_rsv_size feeds fdt_blocks_misordered_() and, on the reorder path, newsize = ALIGN(...) + mem_rsv_size + struct_size + fdt_size_dt_strings(fdt) (lines 427, 439-440)",
+        "if (bufsize < newsize) return -FDT_ERR_NOSPACE guard (lines 442-443) can be bypassed when mem_rsv_size/newsize has wrapped to a small or negative value",
+        "downstream fdt_packblocks_() (lines 381-401, defined in this same file) performs memmove() calls sized directly from mem_rsv_size/struct_size against the caller buffer, which would read/write far outside the validated bufsize if the wrapped value were later reinterpreted as a large size_t"
+      ],
+      "preconditions": [
+        "Caller passes an attacker-controlled/untrusted source fdt blob to fdt_open_into (common in device-tree tooling such as fdtoverlay/fdtput style utilities that parse externally supplied .dtb files)",
+        "The source blob's reserved-memory table must be crafted with an extremely large number of entries (blob size in the multi-hundred-MB to multi-GB range, up to the 4GB totalsize field limit) so that (num_mem_rsv+1)*sizeof(entry) overflows a 32-bit signed int",
+        "fdt_version(fdt) < 17 and/or fdt_blocks_misordered_() must select the 'Need to reorder' branch so the corrupted newsize is actually used to gate the buffer size check"
+      ],
+      "evidence": [
+        {
+          "file": "opensrc/helpers/libfdt/fdt_rw.c",
+          "line": 414,
+          "excerpt": "mem_rsv_size = (fdt_num_mem_rsv(fdt)+1)\n\t\t* sizeof(struct fdt_reserve_entry);"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_rw.c",
+          "line": 439,
+          "excerpt": "newsize = FDT_ALIGN(sizeof(struct fdt_header), 8) + mem_rsv_size\n\t\t+ struct_size + fdt_size_dt_strings(fdt);"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_rw.c",
+          "line": 442,
+          "excerpt": "if (bufsize < newsize)\n\t\treturn -FDT_ERR_NOSPACE;"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_rw.c",
+          "line": 390,
+          "excerpt": "memmove(new + mem_rsv_off, old + fdt_off_mem_rsvmap(old), mem_rsv_size);"
+        }
+      ],
+      "counter_evidence_checked": [
+        "Checked whether mem_rsv_size/newsize are validated elsewhere before use as a memmove size within this batch - no additional clamp or overflow check is present between the multiplication (line 414-415) and the bufsize comparison (line 442) or the memmove calls in fdt_packblocks_ (lines 390-398)",
+        "Checked the already-reported CodeQL candidate CODEQL-0020 (pointer-overflow-check at line 57 in fdt_splice_) - that finding concerns pointer-arithmetic wraparound in fdt_splice_'s range check, a distinct mechanism/line from this int-multiplication overflow in fdt_open_into, so this is not a duplicate",
+        "Considered whether fdt_num_mem_rsv's own bound is restricted elsewhere (e.g. clamped by total fdt size during parsing) but that implementation is not present in this batch"
+      ],
+      "missing_context": [
+        "Definition/size of struct fdt_reserve_entry is not shown in this batch; the overflow threshold estimate assumes the conventional 16-byte (two uint64_t) layout",
+        "Implementation of fdt_num_mem_rsv() is not shown in this batch, so its exact upper bound relative to the source blob's declared totalsize cannot be confirmed here",
+        "The actual call site invoking fdt_packblocks_(fdt, tmp, mem_rsv_size, struct_size) is truncated from this batch (cuts off at line 443, right after the bufsize check), so it is not directly confirmed from this excerpt that the same corrupted mem_rsv_size value is passed unmodified into fdt_packblocks_'s memmove calls"
+      ],
+      "why_not_false_positive": "The source (attacker-influenced fdt_num_mem_rsv from an untrusted blob) and the sink (the bufsize<newsize guard at line 442 that is supposed to prevent oversized writes) are both present verbatim in this batch, and the multiplication at lines 414-415 has no overflow check despite mem_rsv_size being a plain 32-bit int; fdt_packblocks_, which consumes mem_rsv_size directly in memmove size arguments, is fully defined in the same file, showing the intended consequence of a corrupted size value even though the exact call linking the two is outside the truncated excerpt."
+    }
+  ],
+  "model": "haiku",
+  "provider": "anthropic",
+  "reviewed_files": [
+    "opensrc/helpers/libfdt/fdt_rw.c"
+  ],
+  "no_finding_reason": null
+}

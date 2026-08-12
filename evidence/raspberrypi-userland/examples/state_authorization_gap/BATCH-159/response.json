@@ -1,0 +1,67 @@
+{
+  "findings": [
+    {
+      "local_id": "SG-0001",
+      "title": "Partial sscanf match treated as full success, causing fullscreen-flag/dest_rect state mismatch",
+      "cwe": "CWE-457",
+      "category": "state_machine_and_call_order",
+      "severity_score": 2.5,
+      "exploitability_score": 1.5,
+      "confidence_score": 0.45,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+        "line": 248,
+        "description": "sscanf parses up to 4 comma-separated ints from arg2 into previewWindow.x/y/width/height, returning the count of fields actually assigned (0-4)."
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+        "line": 253,
+        "description": "Return value is only checked against 0 to decide wantFullScreenPreview, not checked against the required count of 4, so a partial match (tmp=1..3) is treated identically to a full match."
+      },
+      "path": [
+        "raspipreview_parse_cmdline() receives CommandPreview with arg2 from CLI",
+        "sscanf(arg2, \"%d,%d,%d,%d\", ...) partially fills previewWindow fields (e.g. only x,y) and returns tmp=2",
+        "if (tmp == 0) branch is not taken since tmp=2, so wantFullScreenPreview is set to 0 ('use dest_rect')",
+        "previewWindow.width/height retain whatever value they held before this call (stale prior state or defaults) instead of the caller's intended dimensions",
+        "raspipreview_create() later copies state->previewWindow verbatim into param.dest_rect and issues mmal_port_parameter_set when wantFullScreenPreview is false"
+      ],
+      "preconditions": [
+        "Caller invokes raspipreview_parse_cmdline with -preview argument supplying fewer than 4 comma-separated integers (e.g. '-p 10,20')",
+        "raspipreview_create() is subsequently called with the resulting state to actually apply the (partially stale) dest_rect to the MMAL preview port"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+          "line": 248,
+          "excerpt": "tmp = sscanf(arg2, \"%d,%d,%d,%d\",\n                 &params->previewWindow.x, &params->previewWindow.y,\n                 &params->previewWindow.width, &params->previewWindow.height);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+          "line": 253,
+          "excerpt": "if (tmp == 0)\n         params->wantFullScreenPreview = 1;\n      else\n         params->wantFullScreenPreview = 0;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+          "line": 131,
+          "excerpt": "param.dest_rect = state->previewWindow;"
+        }
+      ],
+      "counter_evidence_checked": [
+        "Checked the sibling CommandOpacity (line 271) and CommandDisplayNum (line 283) branches: both correctly require sscanf return == 1 (the full expected field count) before accepting the parsed value, and fall back to a safe default otherwise — confirming CommandPreview's tmp==0-only check is inconsistent with the pattern used elsewhere in the same function.",
+        "Verified raspipreview_set_defaults() (line 192) initializes previewWindow to 1024x768 so a first-ever partial parse would use stale defaults rather than truly uninitialized memory, reducing but not eliminating impact — this is reflected in the lowered severity score."
+      ],
+      "missing_context": [
+        "Caller code (e.g. RaspiStill.c/RaspiVid.c main argument loop) that shows whether raspipreview_set_defaults() is guaranteed to run before parse_cmdline and whether parse_cmdline can be invoked multiple times (e.g. via repeated -preview flags) leaving accumulated stale fields",
+        "MMAL implementation of mmal_port_parameter_set for MMAL_PARAMETER_DISPLAYREGION to determine whether an inconsistent/stale dest_rect (e.g. zero or huge stale width/height) could cause more than a cosmetic rendering issue"
+      ],
+      "why_not_false_positive": "This is a genuine logic asymmetry within the same function: the two sibling numeric-parsing branches (opacity, display_num) correctly gate acceptance on sscanf returning the full expected field count, while the preview-rectangle branch only distinguishes tmp==0 from tmp!=0, so a partial match silently sets wantFullScreenPreview=false while leaving one or more rectangle fields unset by this call. The resulting state.previewWindow value is later propagated verbatim into an MMAL display-region parameter without any additional validation in the code shown."
+    }
+  ],
+  "model": "haiku",
+  "provider": "anthropic",
+  "reviewed_files": [
+    "host_applications/linux/apps/raspicam/RaspiHelpers.h",
+    "host_applications/linux/apps/raspicam/RaspiPreview.c"
+  ],
+  "no_finding_reason": null
+}

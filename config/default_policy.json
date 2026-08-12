@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "tools": {
+    "ghidra_headless": null,
+    "ghidra_script_dir": null,
+    "checksec": null,
+    "llvm_readobj": null
+  },
+  "limits": {
+    "tool_timeout_seconds": 120,
+    "ghidra_timeout_seconds": 1800,
+    "llm_timeout_seconds": 300,
+    "max_function_chars_per_batch": 80000,
+    "max_batches": 100
+  },
+  "llm": {
+    "command": [],
+    "environment": {},
+    "require_json": true
+  },
+  "gate": {
+    "min_severity_score": 4.0,
+    "min_priority_score": 3.0,
+    "min_confidence_score": 0.35,
+    "high_severity_manual_review": 8.0,
+    "max_dynamic_candidates": 20,
+    "require_evidence": true
+  },
+  "repository": {
+    "expected_repository_url": "https://github.com/raspberrypi/userland",
+    "source_extensions": [".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp"],
+    "exclude_directories": [".git", "build", "out", "dist", "third_party"],
+    "max_file_bytes": 524288,
+    "batch_max_chars": 60000,
+    "required_batch_results": 3
+  },
+  "codeql": {
+    "enabled": false,
+    "required": false,
+    "cli": null,
+    "build_mode": "none",
+    "query_suite": "codeql/cpp-queries:codeql-suites/cpp-security-extended.qls",
+    "timeout_seconds": 3600,
+    "reuse_results": true,
+    "minimum_precision": "medium",
+    "max_candidates_per_rule": 12,
+    "exclude_path_segments": ["test", "tests", "test_apps", "examples"]
+  },
+  "multi_agent": {
+    "primary_runner": {
+      "command": [],
+      "environment": {}
+    },
+    "claude_validator": {
+      "command": [],
+      "environment": {},
+      "required_for_pass": true,
+      "required_provider": "anthropic",
+      "accept_confidence": 0.75,
+      "max_validations": 10
+    },
+    "max_parallel_agents": 3,
+    "cache_enabled": true
+  },
+  "fp_gate": {
+    "require_existing_file": true,
+    "require_valid_line": true,
+    "require_excerpt_match": true,
+    "require_source_and_sink": true,
+    "minimum_independent_detectors": 2,
+    "allow_single_detector_with_claude_accept": false,
+    "allow_codeql_with_claude_accept": true,
+    "minimum_codeql_precision_for_single_detector": "high"
+  },
+  "dynamic": {
+    "mode": "plan_only",
+    "sandbox_runner_command": [],
+    "timeout_seconds": 300,
+    "network": "disabled",
+    "memory_mb": 512,
+    "max_processes": 32,
+    "max_output_mb": 20
+  }
+}

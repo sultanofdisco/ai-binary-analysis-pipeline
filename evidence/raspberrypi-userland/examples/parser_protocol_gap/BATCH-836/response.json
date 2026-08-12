@@ -1,0 +1,78 @@
+{
+  "findings": [
+    {
+      "local_id": "F1",
+      "title": "Unbounded in-memory loop in mp4_seek_track chunk resolution driven by attacker-controlled STTS/STSC values (no forward-progress bound)",
+      "cwe": "CWE-834",
+      "category": "parser_and_protocol_invariants",
+      "severity_score": 6,
+      "exploitability_score": 5,
+      "confidence_score": 0.48,
+      "source": {
+        "file": "containers/mp4/mp4_reader.c",
+        "line": 1578,
+        "description": "sample_duration_count is read directly from the STTS box (file-controlled, 32-bit, no upper-bound validation) and accumulated into the returned sample index."
+      },
+      "sink": {
+        "file": "containers/mp4/mp4_reader.c",
+        "line": 1626,
+        "description": "while(samples >= state->samples_per_chunk) loop that decrements a purely in-memory counter with no I/O and no cap tied to the number of STSC entries actually consumed."
+      },
+      "path": [
+        "mp4_find_sample() sums attacker-controlled sample_duration_count values from the STTS table (line 1578, accumulated at line 1587) into a uint32_t 'sample' with no cap, so a couple of crafted STTS entries can push 'sample' close to UINT32_MAX",
+        "mp4_reader_seek() passes this 'sample' (or an equivalent large value) into mp4_seek_track() (lines 1740-1759, 1770-1773)",
+        "mp4_seek_track() initializes samples = sample (line 1614) and, once an STSC entry is found where chunks*samples_per_chunk > samples (line 1619 false branch), enters the while loop at line 1626 that decrements samples by samples_per_chunk and chunk-- with no read/I/O call inside the loop body",
+        "if the attacker crafts an STSC entry with a small samples_per_chunk (e.g. 1), the loop count is proportional to the huge 'samples' value and can require billions of pure-CPU iterations before terminating"
+      ],
+      "preconditions": [
+        "Seeking must be exercised on the track (mp4_reader_seek with a non-zero seek offset, e.g. via a player/consumer calling the seek API)",
+        "Attacker supplies a crafted MP4 with STTS entries whose sample_duration_count values sum to a very large sample index",
+        "Attacker supplies a corresponding STSC entry with a small samples_per_chunk relative to that sample index so the else-branch (line 1619 false) is taken"
+      ],
+      "evidence": [
+        {
+          "file": "containers/mp4/mp4_reader.c",
+          "line": 1578,
+          "excerpt": "sample_duration_count = _READ_U32(p_ctx);"
+        },
+        {
+          "file": "containers/mp4/mp4_reader.c",
+          "line": 1587,
+          "excerpt": "sample += sample_duration_count;"
+        },
+        {
+          "file": "containers/mp4/mp4_reader.c",
+          "line": 1614,
+          "excerpt": "for(i = 0, samples = sample; i < track_module->sample_table[MP4_SAMPLE_TABLE_STSC].entries; i++)"
+        },
+        {
+          "file": "containers/mp4/mp4_reader.c",
+          "line": 1619,
+          "excerpt": "if(state->chunks * state->samples_per_chunk <= samples)"
+        },
+        {
+          "file": "containers/mp4/mp4_reader.c",
+          "line": 1626,
+          "excerpt": "while(samples >= state->samples_per_chunk)\n      {\n         samples -= state->samples_per_chunk;\n         state->chunks--;\n         chunk++;\n      }"
+        }
+      ],
+      "counter_evidence_checked": [
+        "Verified this while loop is only entered when chunks*samples_per_chunk > samples (line 1619 false branch), so a samples_per_chunk of 0 always takes the safe 'continue' branch and cannot cause the hang by itself; the amplification instead requires a small but nonzero samples_per_chunk paired with a large 'samples' value.",
+        "Confirmed the STSZ read loop at lines 1645-1651 is self-bounding because it calls mp4_read_sample_table (stream I/O) each iteration and will fail at EOF, unlike the while loop at 1626-1631 which performs no I/O and is bounded only by arithmetic on attacker-controlled fields.",
+        "Checked mp4_find_sample for a divide-by-zero guard (line 1590 `if(!sample_duration) break;`) confirming that specific path is already defended, so the risk here is the unrelated unbounded accumulation of sample_duration_count, not a division bug."
+      ],
+      "missing_context": [
+        "Definition/body of mp4_read_sample_table (called at line 1616) is not present in this batch; it is unknown whether it independently validates or clamps samples_per_chunk/chunks against sane limits before storing them in state, which would materially change exploitability.",
+        "Definition of mp4_read_box_data / STSC box parser is not in this batch, so it is unclear whether entries counts or per-entry fields are cross-validated against declared box size elsewhere.",
+        "Whether the seek entry point (mp4_reader_seek) is reachable with attacker-controlled offsets in the deployed product context (e.g., network-streamed vs. local file playback) is not established from this batch alone."
+      ],
+      "why_not_false_positive": "The full arithmetic chain from raw file bytes (STTS sample_duration_count) to an unbounded, I/O-free while loop is visible within this single batch: no cap is applied when accumulating 'sample' (line 1587), and the resulting value is used directly to drive a counter-only loop (line 1626) whose iteration count is not tied to bytes actually consumed from the stream, violating the required-progress/forward-progress invariant expected of a table-walk parser. This is a distinct semantic gap from the CodeQL-flagged integer-multiplication-cast findings at lines 1662/1667 (arithmetic overflow into a duration field), which involve neither loop bounding nor forward progress."
+    }
+  ],
+  "provider": "anthropic",
+  "model": "haiku",
+  "reviewed_files": [
+    "containers/mp4/mp4_reader.c"
+  ],
+  "no_finding_reason": null
+}

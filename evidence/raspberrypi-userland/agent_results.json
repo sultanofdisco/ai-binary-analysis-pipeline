@@ -1,0 +1,594 @@
+{
+  "results": [
+    {
+      "role": "state_authorization_gap",
+      "batch_id": "BATCH-159",
+      "response": {
+        "findings": [
+          {
+            "local_id": "SG-0001",
+            "title": "Partial sscanf match treated as full success, causing fullscreen-flag/dest_rect state mismatch",
+            "cwe": "CWE-457",
+            "category": "state_machine_and_call_order",
+            "severity_score": 2.5,
+            "exploitability_score": 1.5,
+            "confidence_score": 0.45,
+            "source": {
+              "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+              "line": 248,
+              "description": "sscanf parses up to 4 comma-separated ints from arg2 into previewWindow.x/y/width/height, returning the count of fields actually assigned (0-4)."
+            },
+            "sink": {
+              "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+              "line": 253,
+              "description": "Return value is only checked against 0 to decide wantFullScreenPreview, not checked against the required count of 4, so a partial match (tmp=1..3) is treated identically to a full match."
+            },
+            "path": [
+              "raspipreview_parse_cmdline() receives CommandPreview with arg2 from CLI",
+              "sscanf(arg2, \"%d,%d,%d,%d\", ...) partially fills previewWindow fields (e.g. only x,y) and returns tmp=2",
+              "if (tmp == 0) branch is not taken since tmp=2, so wantFullScreenPreview is set to 0 ('use dest_rect')",
+              "previewWindow.width/height retain whatever value they held before this call (stale prior state or defaults) instead of the caller's intended dimensions",
+              "raspipreview_create() later copies state->previewWindow verbatim into param.dest_rect and issues mmal_port_parameter_set when wantFullScreenPreview is false"
+            ],
+            "preconditions": [
+              "Caller invokes raspipreview_parse_cmdline with -preview argument supplying fewer than 4 comma-separated integers (e.g. '-p 10,20')",
+              "raspipreview_create() is subsequently called with the resulting state to actually apply the (partially stale) dest_rect to the MMAL preview port"
+            ],
+            "evidence": [
+              {
+                "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+                "line": 248,
+                "excerpt": "tmp = sscanf(arg2, \"%d,%d,%d,%d\",\n                 &params->previewWindow.x, &params->previewWindow.y,\n                 &params->previewWindow.width, &params->previewWindow.height);"
+              },
+              {
+                "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+                "line": 253,
+                "excerpt": "if (tmp == 0)\n         params->wantFullScreenPreview = 1;\n      else\n         params->wantFullScreenPreview = 0;"
+              },
+              {
+                "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+                "line": 131,
+                "excerpt": "param.dest_rect = state->previewWindow;"
+              }
+            ],
+            "counter_evidence_checked": [
+              "Checked the sibling CommandOpacity (line 271) and CommandDisplayNum (line 283) branches: both correctly require sscanf return == 1 (the full expected field count) before accepting the parsed value, and fall back to a safe default otherwise — confirming CommandPreview's tmp==0-only check is inconsistent with the pattern used elsewhere in the same function.",
+              "Verified raspipreview_set_defaults() (line 192) initializes previewWindow to 1024x768 so a first-ever partial parse would use stale defaults rather than truly uninitialized memory, reducing but not eliminating impact — this is reflected in the lowered severity score."
+            ],
+            "missing_context": [
+              "Caller code (e.g. RaspiStill.c/RaspiVid.c main argument loop) that shows whether raspipreview_set_defaults() is guaranteed to run before parse_cmdline and whether parse_cmdline can be invoked multiple times (e.g. via repeated -preview flags) leaving accumulated stale fields",
+              "MMAL implementation of mmal_port_parameter_set for MMAL_PARAMETER_DISPLAYREGION to determine whether an inconsistent/stale dest_rect (e.g. zero or huge stale width/height) could cause more than a cosmetic rendering issue"
+            ],
+            "why_not_false_positive": "This is a genuine logic asymmetry within the same function: the two sibling numeric-parsing branches (opacity, display_num) correctly gate acceptance on sscanf returning the full expected field count, while the preview-rectangle branch only distinguishes tmp==0 from tmp!=0, so a partial match silently sets wantFullScreenPreview=false while leaving one or more rectangle fields unset by this call. The resulting state.previewWindow value is later propagated verbatim into an MMAL display-region parameter without any additional validation in the code shown."
+          }
+        ],
+        "model": "haiku",
+        "provider": "anthropic",
+        "reviewed_files": [
+          "host_applications/linux/apps/raspicam/RaspiHelpers.h",
+          "host_applications/linux/apps/raspicam/RaspiPreview.c"
+        ],
+        "no_finding_reason": null
+      },
+      "error": null
+    },
+    {
+      "role": "resource_error_gap",
+      "batch_id": "BATCH-159",
+      "response": {
+        "provider": "anthropic",
+        "model": "haiku",
+        "findings": [],
+        "reviewed_files": [
+          "host_applications/linux/apps/raspicam/RaspiHelpers.h",
+          "host_applications/linux/apps/raspicam/RaspiPreview.c"
+        ],
+        "no_finding_reason": "Reviewed raspipreview_create/raspipreview_destroy for the resource_error_gap mandate (partial init, sticky/overwritten error state, cleanup asymmetry, retry, forward progress, resource amplification, cross-object lifetime). raspipreview_create only assigns state->preview_component (line 158) after mmal_component_enable succeeds; every earlier failure path (lines 89, 100, 107, 145, 155) funnels to the single 'error:' label (line 163-167) which conditionally destroys the local 'preview' handle before it is ever published to state, so there is no dangling/partial-published pointer and no double-free path. raspipreview_destroy (177-184) is idempotent (guards on non-NULL, nulls the field after destroy), so repeated calls are safe. The one plausible semantic gap in this batch is raspipreview_parse_cmdline: CommandOpacity (line 271-274) leaves 'used' at its initialized 0 when sscanf fails, and CommandPreview (line 248-256) only checks tmp==0 rather than tmp==4, leaving previewWindow fields at their prior/stale values on partial matches. However both are local CLI-argument parsing paths (attacker would need to already control the process invocation/argv, i.e. no privilege boundary is crossed), the struct's prior state comes from raspipreview_set_defaults in the same file rather than uninitialized memory, and the caller that consumes the 'used' return value and downstream consumer of previewWindow (MMAL parameter set) are not present in this batch, so reachability and concrete security consequence cannot be established without invented context. The incorrectly-checked-scanf issue at line 248 is already covered by CODEQL-0001. No finding meeting the source+sink+attacker-control+security-consequence bar was identified in this batch.\""
+      },
+      "error": null
+    },
+    {
+      "role": "parser_protocol_gap",
+      "batch_id": "BATCH-159",
+      "response": {
+        "findings": [],
+        "model": "haiku",
+        "provider": "anthropic",
+        "reviewed_files": [
+          "host_applications/linux/apps/raspicam/RaspiHelpers.h",
+          "host_applications/linux/apps/raspicam/RaspiPreview.c"
+        ],
+        "no_finding_reason": "RaspiHelpers.h contains only declarations with no parsing/protocol logic. RaspiPreview.c's raspipreview_parse_cmdline (lines 227-291) is local command-line argument parsing invoked by the user's own process arguments, not a network/file protocol parser with declared-vs-consumed lengths, nested object limits, or monotonic offsets, so the attacker-control precondition required by this role's mandate is not met. The one candidate cross-field issue worth naming — sscanf(arg2, \\\"%d,%d,%d,%d\\\", ...) at line 248 checks only tmp==0 vs !=0 rather than tmp==4, so a partial match (e.g. 2 of 4 fields) leaves previewWindow fields at their prior (pre-initialized-by-raspipreview_set_defaults) values while still being treated as a valid, non-fullscreen rectangle — is a direct extension of CODEQL-0001 (incorrectly-checked-scanf on the same statement/line) rather than a distinct semantic invariant, and its impact is a stale-but-initialized default window rect, not memory corruption or a trust-boundary crossing, so it does not clear the bar for a new finding under this role's mandate to avoid weak hypotheses and avoid duplicating covered alerts.\""
+      },
+      "error": null
+    },
+    {
+      "role": "state_authorization_gap",
+      "batch_id": "BATCH-836",
+      "response": {
+        "findings": [
+          {
+            "local_id": "SG-1",
+            "title": "mp4_reader_seek() discards mp4_seek_track() failure and unconditionally reports success with a partially-initialized track state",
+            "cwe": "CWE-252",
+            "category": "state_machine_and_call_order",
+            "severity_score": 5.5,
+            "exploitability_score": 5,
+            "confidence_score": 0.55,
+            "source": {
+              "file": "containers/mp4/mp4_reader.c",
+              "line": 1773,
+              "description": "Return status of mp4_seek_track() for a non-video track is assigned to `status` but that value is never subsequently inspected."
+            },
+            "sink": {
+              "file": "containers/mp4/mp4_reader.c",
+              "line": 1777,
+              "description": "mp4_reader_seek() returns VC_CONTAINER_SUCCESS unconditionally, even though the last per-track mp4_seek_track() call may have failed and left track_module->state partially populated."
+            },
+            "path": [
+              "mp4_reader_seek() resets every track's state to zero at lines 1717-1718",
+              "the enabled video track's state is fully (re-)populated via a checked mp4_seek_track() call at lines 1759-1760",
+              "the loop at 1765-1774 seeks all remaining tracks whose state.offset is still 0",
+              "mp4_find_sample() result IS checked at line 1771 (early return on failure) but the following mp4_seek_track() result at line 1773 is NOT checked",
+              "function falls through to line 1777 and reports VC_CONTAINER_SUCCESS regardless of the discarded status"
+            ],
+            "preconditions": [
+              "Attacker supplies a crafted MP4 file containing an enabled video track (for the primary seek-time computation) plus at least one additional track (e.g. an audio track) whose sample tables (STSC/STCO/CO64/STSZ/STTS/CTTS) are malformed or truncated enough to make mp4_read_sample_table()/STREAM_STATUS() fail inside mp4_seek_track()",
+              "Application/host code calls the container's seek entry point (mp4_reader_seek) on this file, e.g. in response to a user or protocol-driven seek request"
+            ],
+            "evidence": [
+              {
+                "file": "containers/mp4/mp4_reader.c",
+                "line": 1765,
+                "excerpt": "for(i = 0; i < p_ctx->tracks_num; i++)\n   {\n      uint32_t sample;\n      track_module = p_ctx->tracks[i]->priv->module;\n      if(track_module->state.offset) continue;\n      sample = mp4_find_sample( p_ctx, i, &track_module->state, seek_time, &status );\n      if(status != VC_CONTAINER_SUCCESS) return status; //FIXME\n\n      status = mp4_seek_track(p_ctx, i, &track_module->state, sample);\n   }\n\n   *offset = seek_time;\n   return VC_CONTAINER_SUCCESS;"
+              },
+              {
+                "file": "containers/mp4/mp4_reader.c",
+                "line": 1611,
+                "excerpt": "memset(state, 0, sizeof(*state));"
+              },
+              {
+                "file": "containers/mp4/mp4_reader.c",
+                "line": 1616,
+                "excerpt": "state->status = mp4_read_sample_table( p_ctx, track_module, state, MP4_SAMPLE_TABLE_STSC, 1 );\n      if(state->status != VC_CONTAINER_SUCCESS) goto error;"
+              },
+              {
+                "file": "containers/mp4/mp4_reader.c",
+                "line": 1700,
+                "excerpt": " error:\n   return state->status;"
+              }
+            ],
+            "counter_evidence_checked": [
+              "Confirmed `status` from the line-1773 call is not read anywhere before the function returns at line 1777 — the loop has no further body and no post-loop check.",
+              "Compared against the immediately preceding mp4_find_sample() call at line 1770-1771 in the same loop, which does check `status` and returns early on failure, showing the omission at line 1773 is an inconsistency rather than an intentional no-op.",
+              "Checked mp4_seek_track() itself (lines 1604-1702) for internal recovery/rollback on error — none present; it does `goto error` and returns state->status directly with whatever partial state was written up to the failure point.",
+              "Checked whether the earlier per-track memset (line 1611, called inside mp4_seek_track) fully re-zeroes the state before every attempt — yes, but that guarantees only a clean starting point, not a valid *final* state when the function fails partway through populating offset/sample_size/duration."
+            ],
+            "missing_context": [
+              "Body of mp4_read_sample_table() to confirm precisely which MP4_READER_STATE_T fields (offset, sample_size, duration, etc.) are left with stale/zero values versus fully valid ones when it fails partway through the STCO/STSZ/STTS/CTTS loops.",
+              "Body of mp4_read_sample_header()/mp4_read_sample_data(), which are the next functions to consume track_module->state after a seek, to determine whether a stale offset/sample_size only causes a stream position desync (parsing/DoS impact) or can drive an out-of-bounds read/copy in a later packet-read call.",
+              "Full definition of MP4_READER_STATE_T to enumerate every field that remains uninitialized/partial after an early goto error in mp4_seek_track()."
+            ],
+            "why_not_false_positive": "The discarded status is a real, reachable code path: mp4_seek_track() can and does return non-success (goto error, line 1700-1701) whenever any per-track sample-table read fails, which is directly attacker-influenced via a malformed sample table in a crafted MP4 file. Unlike the sibling mp4_find_sample() call two lines above it — whose status is explicitly checked with an early return — the mp4_seek_track() status at line 1773 is captured into the same `status` variable but never read again before the unconditional `return VC_CONTAINER_SUCCESS` three lines later, so the caller of mp4_reader_seek has no way to learn that one track's seek left its state only partially initialized."
+          }
+        ],
+        "provider": "anthropic",
+        "model": "haiku",
+        "reviewed_files": [
+          "containers/mp4/mp4_reader.c"
+        ],
+        "no_finding_reason": null
+      },
+      "error": null
+    },
+    {
+      "role": "resource_error_gap",
+      "batch_id": "BATCH-836",
+      "response": {
+        "findings": [
+          {
+            "local_id": "RG-0001",
+            "title": "mp4_reader_seek ignores mp4_seek_track() failure for secondary tracks, returning SUCCESS with partially-initialized per-track seek state",
+            "cwe": "CWE-252",
+            "category": "error_path_and_partial_initialization",
+            "severity_score": 6,
+            "exploitability_score": 5,
+            "confidence_score": 0.55,
+            "source": {
+              "file": "containers/mp4/mp4_reader.c",
+              "line": 1611,
+              "description": "mp4_seek_track() zero-initializes the per-track MP4_READER_STATE_T via memset, then incrementally populates offset/sample_size/duration/etc. as it walks attacker-controlled sample tables (STSC/STCO/STSZ/STTS/CTTS/STSS), any of which can fail via mp4_read_sample_table()."
+            },
+            "sink": {
+              "file": "containers/mp4/mp4_reader.c",
+              "line": 1773,
+              "description": "status = mp4_seek_track(p_ctx, i, &track_module->state, sample); — the return value is assigned but never checked before the loop continues to the next track and the function unconditionally returns VC_CONTAINER_SUCCESS."
+            },
+            "path": [
+              "mp4_reader_seek() loop at line 1765 iterates every track",
+              "mp4_seek_track() called per-track at line 1773; on internal failure it goto error (line 1700) and returns the partially-populated state->status without fully populating offset/sample_size/duration fields",
+              "caller does not check this status (unlike the mp4_find_sample() call two lines above at 1770-1771, which IS checked and returns on error)",
+              "loop falls through to line 1776-1777 and returns VC_CONTAINER_SUCCESS regardless of the dropped per-track failure",
+              "downstream packet-read code in this file (mp4_read_sample_header/mp4_read_sample_data, e.g. lines 1531-1552) consumes track_module->state fields (offset, sample_size) that may now be stale/partially zeroed for the failed track"
+            ],
+            "preconditions": [
+              "Attacker supplies a crafted MP4 with 2+ tracks where at least one non-primary track (index i>0 in the loop) has a corrupt/truncated sample table (STSC, STCO, STSZ, STTS, CTTS, or STSS) that causes mp4_read_sample_table() to fail inside mp4_seek_track()",
+              "Application performs a non-zero-offset seek (container_seek with *offset != 0), reaching mp4_reader_seek()"
+            ],
+            "evidence": [
+              {
+                "file": "containers/mp4/mp4_reader.c",
+                "line": 1765,
+                "excerpt": "for(i = 0; i < p_ctx->tracks_num; i++)\n   {"
+              },
+              {
+                "file": "containers/mp4/mp4_reader.c",
+                "line": 1770,
+                "excerpt": "sample = mp4_find_sample( p_ctx, i, &track_module->state, seek_time, &status );\n      if(status != VC_CONTAINER_SUCCESS) return status; //FIXME"
+              },
+              {
+                "file": "containers/mp4/mp4_reader.c",
+                "line": 1773,
+                "excerpt": "status = mp4_seek_track(p_ctx, i, &track_module->state, sample);\n   }"
+              },
+              {
+                "file": "containers/mp4/mp4_reader.c",
+                "line": 1776,
+                "excerpt": "*offset = seek_time;\n   return VC_CONTAINER_SUCCESS;"
+              },
+              {
+                "file": "containers/mp4/mp4_reader.c",
+                "line": 1611,
+                "excerpt": "memset(state, 0, sizeof(*state));"
+              },
+              {
+                "file": "containers/mp4/mp4_reader.c",
+                "line": 1617,
+                "excerpt": "if(state->status != VC_CONTAINER_SUCCESS) goto error;"
+              }
+            ],
+            "counter_evidence_checked": [
+              "Checked whether status is rechecked after the loop before the final return — it is not; the loop body ends at line 1774 and control falls straight to seek_time_found's tail (1776-1777).",
+              "Checked the sibling mp4_find_sample() call in the same loop, which IS properly checked at line 1771, showing the omission at 1773 is inconsistent/asymmetric rather than an intentional 'ignore' pattern.",
+              "Considered whether mp4_seek_track's own memset(0) at entry makes a partial failure 'safe' (all-zero) — it is not fully safe because fields are progressively overwritten before any failure point, so state can be left in an intermediate, non-zero, inconsistent combination (e.g., offset advanced by the STSZ loop at line 1649 while duration/composition/sync fields remain unset) depending on which stage failed."
+            ],
+            "missing_context": [
+              "Body of mp4_read_sample_table() to know precisely which state fields are populated before each possible failure point, needed to characterize exactly which stale/partial values would be used afterward.",
+              "Implementation of mp4_read_sample_data()/mp4_read_sample_header() (used at lines 1542 and 1698) to confirm how state->offset/state->sample_size feed into buffer size or stream-offset computations and whether an out-of-bounds read or size confusion actually results downstream.",
+              "The 'error:' label contents of mp4_reader_open (line 1850+) and any caller-side handling of VC_CONTAINER_SUCCESS from mp4_reader_seek that might independently re-validate track state."
+            ],
+            "why_not_false_positive": "The gap is directly visible in the supplied code: the sibling call to mp4_find_sample two lines above is defensively checked and propagates errors, while the return of mp4_seek_track is captured into the same `status` variable but never inspected, and the function always returns VC_CONTAINER_SUCCESS at line 1777 regardless. Combined with mp4_seek_track's own memset-then-incrementally-populate pattern (line 1611 through the per-field updates ending at line 1698), a failure partway through leaves state in an attacker-influenced partially-initialized condition that the caller silently accepts as a successful seek, which is exactly the sticky/overwritten-error-state and forward-progress-despite-error pattern this role targets."
+          }
+        ],
+        "reviewed_files": [
+          "containers/mp4/mp4_reader.c"
+        ],
+        "no_finding_reason": null,
+        "provider": "anthropic",
+        "model": "haiku"
+      },
+      "error": null
+    },
+    {
+      "role": "parser_protocol_gap",
+      "batch_id": "BATCH-836",
+      "response": {
+        "findings": [
+          {
+            "local_id": "F1",
+            "title": "Unbounded in-memory loop in mp4_seek_track chunk resolution driven by attacker-controlled STTS/STSC values (no forward-progress bound)",
+            "cwe": "CWE-834",
+            "category": "parser_and_protocol_invariants",
+            "severity_score": 6,
+            "exploitability_score": 5,
+            "confidence_score": 0.48,
+            "source": {
+              "file": "containers/mp4/mp4_reader.c",
+              "line": 1578,
+              "description": "sample_duration_count is read directly from the STTS box (file-controlled, 32-bit, no upper-bound validation) and accumulated into the returned sample index."
+            },
+            "sink": {
+              "file": "containers/mp4/mp4_reader.c",
+              "line": 1626,
+              "description": "while(samples >= state->samples_per_chunk) loop that decrements a purely in-memory counter with no I/O and no cap tied to the number of STSC entries actually consumed."
+            },
+            "path": [
+              "mp4_find_sample() sums attacker-controlled sample_duration_count values from the STTS table (line 1578, accumulated at line 1587) into a uint32_t 'sample' with no cap, so a couple of crafted STTS entries can push 'sample' close to UINT32_MAX",
+              "mp4_reader_seek() passes this 'sample' (or an equivalent large value) into mp4_seek_track() (lines 1740-1759, 1770-1773)",
+              "mp4_seek_track() initializes samples = sample (line 1614) and, once an STSC entry is found where chunks*samples_per_chunk > samples (line 1619 false branch), enters the while loop at line 1626 that decrements samples by samples_per_chunk and chunk-- with no read/I/O call inside the loop body",
+              "if the attacker crafts an STSC entry with a small samples_per_chunk (e.g. 1), the loop count is proportional to the huge 'samples' value and can require billions of pure-CPU iterations before terminating"
+            ],
+            "preconditions": [
+              "Seeking must be exercised on the track (mp4_reader_seek with a non-zero seek offset, e.g. via a player/consumer calling the seek API)",
+              "Attacker supplies a crafted MP4 with STTS entries whose sample_duration_count values sum to a very large sample index",
+              "Attacker supplies a corresponding STSC entry with a small samples_per_chunk relative to that sample index so the else-branch (line 1619 false) is taken"
+            ],
+            "evidence": [
+              {
+                "file": "containers/mp4/mp4_reader.c",
+                "line": 1578,
+                "excerpt": "sample_duration_count = _READ_U32(p_ctx);"
+              },
+              {
+                "file": "containers/mp4/mp4_reader.c",
+                "line": 1587,
+                "excerpt": "sample += sample_duration_count;"
+              },
+              {
+                "file": "containers/mp4/mp4_reader.c",
+                "line": 1614,
+                "excerpt": "for(i = 0, samples = sample; i < track_module->sample_table[MP4_SAMPLE_TABLE_STSC].entries; i++)"
+              },
+              {
+                "file": "containers/mp4/mp4_reader.c",
+                "line": 1619,
+                "excerpt": "if(state->chunks * state->samples_per_chunk <= samples)"
+              },
+              {
+                "file": "containers/mp4/mp4_reader.c",
+                "line": 1626,
+                "excerpt": "while(samples >= state->samples_per_chunk)\n      {\n         samples -= state->samples_per_chunk;\n         state->chunks--;\n         chunk++;\n      }"
+              }
+            ],
+            "counter_evidence_checked": [
+              "Verified this while loop is only entered when chunks*samples_per_chunk > samples (line 1619 false branch), so a samples_per_chunk of 0 always takes the safe 'continue' branch and cannot cause the hang by itself; the amplification instead requires a small but nonzero samples_per_chunk paired with a large 'samples' value.",
+              "Confirmed the STSZ read loop at lines 1645-1651 is self-bounding because it calls mp4_read_sample_table (stream I/O) each iteration and will fail at EOF, unlike the while loop at 1626-1631 which performs no I/O and is bounded only by arithmetic on attacker-controlled fields.",
+              "Checked mp4_find_sample for a divide-by-zero guard (line 1590 `if(!sample_duration) break;`) confirming that specific path is already defended, so the risk here is the unrelated unbounded accumulation of sample_duration_count, not a division bug."
+            ],
+            "missing_context": [
+              "Definition/body of mp4_read_sample_table (called at line 1616) is not present in this batch; it is unknown whether it independently validates or clamps samples_per_chunk/chunks against sane limits before storing them in state, which would materially change exploitability.",
+              "Definition of mp4_read_box_data / STSC box parser is not in this batch, so it is unclear whether entries counts or per-entry fields are cross-validated against declared box size elsewhere.",
+              "Whether the seek entry point (mp4_reader_seek) is reachable with attacker-controlled offsets in the deployed product context (e.g., network-streamed vs. local file playback) is not established from this batch alone."
+            ],
+            "why_not_false_positive": "The full arithmetic chain from raw file bytes (STTS sample_duration_count) to an unbounded, I/O-free while loop is visible within this single batch: no cap is applied when accumulating 'sample' (line 1587), and the resulting value is used directly to drive a counter-only loop (line 1626) whose iteration count is not tied to bytes actually consumed from the stream, violating the required-progress/forward-progress invariant expected of a table-walk parser. This is a distinct semantic gap from the CodeQL-flagged integer-multiplication-cast findings at lines 1662/1667 (arithmetic overflow into a duration field), which involve neither loop bounding nor forward progress."
+          }
+        ],
+        "provider": "anthropic",
+        "model": "haiku",
+        "reviewed_files": [
+          "containers/mp4/mp4_reader.c"
+        ],
+        "no_finding_reason": null
+      },
+      "error": null
+    },
+    {
+      "role": "state_authorization_gap",
+      "batch_id": "BATCH-479",
+      "response": {
+        "findings": [
+          {
+            "local_id": "SG-001",
+            "title": "fdt_del_mem_rsv() checks only the upper bound of the reservation index, letting a small negative n slip past the downstream pointer-bounds guard and corrupt the fdt header",
+            "cwe": "CWE-129",
+            "category": "state_machine_and_call_order",
+            "severity_score": 7.5,
+            "exploitability_score": 6,
+            "confidence_score": 0.55,
+            "source": {
+              "file": "opensrc/helpers/libfdt/fdt_rw.c",
+              "line": 158,
+              "description": "Public API fdt_del_mem_rsv(void *fdt, int n) accepts a caller-supplied signed index n with no lower-bound validation."
+            },
+            "sink": {
+              "file": "opensrc/helpers/libfdt/fdt_rw.c",
+              "line": 63,
+              "description": "memmove(p + newlen, p + oldlen, end - p - oldlen) inside fdt_splice_() executes using a pointer that was derived from the unchecked negative index and that the p < fdt guard failed to reject."
+            },
+            "path": [
+              "fdt_del_mem_rsv(fdt, n) receives an unchecked signed index n (fdt_rw.c:158)",
+              "re = fdt_mem_rsv_w_(fdt, n) computes a pointer as fdt + off_mem_rsvmap + n*sizeof(entry) before n is validated (fdt_rw.c:160)",
+              "The only bounds check performed is `if (n >= fdt_num_mem_rsv(fdt)) return -FDT_ERR_NOTFOUND;` — no `n < 0` check exists, so negative n passes (fdt_rw.c:164-165)",
+              "fdt_splice_mem_rsv_(fdt, re, 1, 0) is invoked with the out-of-range pointer (fdt_rw.c:167 -> fdt_rw.c:72)",
+              "fdt_splice_(fdt, p, oldlen=16, newlen=0) runs its guard `if ((p < (char *)fdt) ...) return -FDT_ERR_BADOFFSET;` (fdt_rw.c:59), but for n = -1 or n = -2 the resulting p (fdt+24 or fdt+8) is still >= fdt because off_mem_rsvmap (typically 40) exceeds |n|*sizeof(fdt_reserve_entry) (16 or 32), so the guard does not fire",
+              "memmove at fdt_rw.c:63 shifts data on top of the fdt_header fields (off_dt_struct, off_dt_strings, version, size_dt_struct, etc.)",
+              "fdt_set_off_dt_struct()/fdt_set_off_dt_strings() then persist offsets derived from the now-corrupted header (fdt_rw.c:75-76), poisoning state used by every subsequent fdt_* call on this blob"
+            ],
+            "preconditions": [
+              "Caller invokes fdt_del_mem_rsv() with n == -1 or n == -2 (or another small negative value whose resulting pointer still lands at or above the fdt base address)",
+              "n originates from data an attacker can influence (e.g. parsed index from an overlay/dtb-manipulation tool or CLI argument) — not shown in this batch",
+              "The struct fdt_header layout matches the standard libfdt layout (10 x uint32_t, 40-byte aligned off_mem_rsvmap) referenced by this file but not included in the batch"
+            ],
+            "evidence": [
+              {
+                "file": "opensrc/helpers/libfdt/fdt_rw.c",
+                "line": 158,
+                "excerpt": "int fdt_del_mem_rsv(void *fdt, int n)\n{\n\tstruct fdt_reserve_entry *re = fdt_mem_rsv_w_(fdt, n);"
+              },
+              {
+                "file": "opensrc/helpers/libfdt/fdt_rw.c",
+                "line": 164,
+                "excerpt": "if (n >= fdt_num_mem_rsv(fdt))\n\t\treturn -FDT_ERR_NOTFOUND;"
+              },
+              {
+                "file": "opensrc/helpers/libfdt/fdt_rw.c",
+                "line": 59,
+                "excerpt": "if ((p < (char *)fdt) || ((end - oldlen + newlen) < (char *)fdt))\n\t\treturn -FDT_ERR_BADOFFSET;"
+              },
+              {
+                "file": "opensrc/helpers/libfdt/fdt_rw.c",
+                "line": 63,
+                "excerpt": "memmove(p + newlen, p + oldlen, end - p - oldlen);"
+              }
+            ],
+            "counter_evidence_checked": [
+              "Verified FDT_RW_PROBE(fdt) (line 162) only validates general blob structure (magic/version/block ordering via fdt_rw_probe_) and never inspects the caller-supplied index n, so it cannot compensate for the missing lower-bound check.",
+              "Verified the CodeQL-flagged pointer-overflow condition at line 57 (`(p + oldlen) < p`) is a distinct check on a different failure mode (integer wraparound of p+oldlen) and does not address p being merely below `end` but still >= fdt after a small negative offset.",
+              "Confirmed the p < fdt check at line 59 is present and does correctly reject large negative n (e.g. n <= -3 given a 40-byte header and 16-byte entries), so this finding is specifically about the narrow window where n is small-magnitude negative yet the resulting pointer remains within the header region."
+            ],
+            "missing_context": [
+              "Definitions of fdt_mem_rsv_w_() and fdt_num_mem_rsv() (likely in libfdt_internal.h / fdt.c) are not in this batch; confirming the exact pointer arithmetic and struct fdt_header size would firm up the precise n values that bypass the guard.",
+              "Caller code that invokes fdt_del_mem_rsv() with attacker-influenced n is not present in this batch, so attacker-controllability of n is inferred from the public API signature rather than observed."
+            ],
+            "why_not_false_positive": "The code as shown performs exactly one bounds check on n — an upper-bound-only comparison at line 164 — before deriving a pointer from n and passing it into a memmove-based splice routine. The downstream defense at line 59 only rejects pointers that fall strictly below the fdt base address; for n = -1 or n = -2 against the standard 40-byte fdt_header/16-byte fdt_reserve_entry layout referenced throughout this file, the computed pointer remains at or above the base address and is therefore accepted, letting the memmove overwrite header metadata fields that are subsequently relied upon (fdt_set_off_dt_struct/fdt_set_off_dt_strings) to compute further offsets. This is a genuine gap in the layered guard design rather than a simple missing-null-check pattern a generic taint query would flag, since it requires understanding both the two-stage validation strategy and the numeric relationship between off_mem_rsvmap and sizeof(fdt_reserve_entry)."
+          }
+        ],
+        "provider": "anthropic",
+        "model": "haiku",
+        "reviewed_files": [
+          "opensrc/helpers/libfdt/fdt_rw.c"
+        ],
+        "no_finding_reason": null
+      },
+      "error": null
+    },
+    {
+      "role": "resource_error_gap",
+      "batch_id": "BATCH-479",
+      "response": {
+        "findings": [
+          {
+            "local_id": "F1",
+            "title": "Integer overflow in mem_rsv_size computation can defeat fdt_open_into's bufsize safety check",
+            "cwe": "CWE-190",
+            "category": "resource_amplification_and_forward_progress",
+            "severity_score": 7,
+            "exploitability_score": 3,
+            "confidence_score": 0.35,
+            "source": {
+              "file": "opensrc/helpers/libfdt/fdt_rw.c",
+              "line": 414,
+              "description": "mem_rsv_size is derived from fdt_num_mem_rsv(fdt), a value parsed from the attacker-controlled/untrusted source FDT blob passed into fdt_open_into"
+            },
+            "sink": {
+              "file": "opensrc/helpers/libfdt/fdt_rw.c",
+              "line": 442,
+              "description": "bufsize < newsize check is meant to guarantee the caller-supplied buffer is large enough for the reordered tree, but newsize is built from a value (mem_rsv_size) that can silently wrap in 32-bit signed arithmetic"
+            },
+            "path": [
+              "fdt_open_into() reads fdt_num_mem_rsv(fdt) from the untrusted source blob (line 414)",
+              "mem_rsv_size = (fdt_num_mem_rsv(fdt)+1) * sizeof(struct fdt_reserve_entry) computed as a 32-bit int multiply (lines 414-415)",
+              "mem_rsv_size feeds fdt_blocks_misordered_() and, on the reorder path, newsize = ALIGN(...) + mem_rsv_size + struct_size + fdt_size_dt_strings(fdt) (lines 427, 439-440)",
+              "if (bufsize < newsize) return -FDT_ERR_NOSPACE guard (lines 442-443) can be bypassed when mem_rsv_size/newsize has wrapped to a small or negative value",
+              "downstream fdt_packblocks_() (lines 381-401, defined in this same file) performs memmove() calls sized directly from mem_rsv_size/struct_size against the caller buffer, which would read/write far outside the validated bufsize if the wrapped value were later reinterpreted as a large size_t"
+            ],
+            "preconditions": [
+              "Caller passes an attacker-controlled/untrusted source fdt blob to fdt_open_into (common in device-tree tooling such as fdtoverlay/fdtput style utilities that parse externally supplied .dtb files)",
+              "The source blob's reserved-memory table must be crafted with an extremely large number of entries (blob size in the multi-hundred-MB to multi-GB range, up to the 4GB totalsize field limit) so that (num_mem_rsv+1)*sizeof(entry) overflows a 32-bit signed int",
+              "fdt_version(fdt) < 17 and/or fdt_blocks_misordered_() must select the 'Need to reorder' branch so the corrupted newsize is actually used to gate the buffer size check"
+            ],
+            "evidence": [
+              {
+                "file": "opensrc/helpers/libfdt/fdt_rw.c",
+                "line": 414,
+                "excerpt": "mem_rsv_size = (fdt_num_mem_rsv(fdt)+1)\n\t\t* sizeof(struct fdt_reserve_entry);"
+              },
+              {
+                "file": "opensrc/helpers/libfdt/fdt_rw.c",
+                "line": 439,
+                "excerpt": "newsize = FDT_ALIGN(sizeof(struct fdt_header), 8) + mem_rsv_size\n\t\t+ struct_size + fdt_size_dt_strings(fdt);"
+              },
+              {
+                "file": "opensrc/helpers/libfdt/fdt_rw.c",
+                "line": 442,
+                "excerpt": "if (bufsize < newsize)\n\t\treturn -FDT_ERR_NOSPACE;"
+              },
+              {
+                "file": "opensrc/helpers/libfdt/fdt_rw.c",
+                "line": 390,
+                "excerpt": "memmove(new + mem_rsv_off, old + fdt_off_mem_rsvmap(old), mem_rsv_size);"
+              }
+            ],
+            "counter_evidence_checked": [
+              "Checked whether mem_rsv_size/newsize are validated elsewhere before use as a memmove size within this batch - no additional clamp or overflow check is present between the multiplication (line 414-415) and the bufsize comparison (line 442) or the memmove calls in fdt_packblocks_ (lines 390-398)",
+              "Checked the already-reported CodeQL candidate CODEQL-0020 (pointer-overflow-check at line 57 in fdt_splice_) - that finding concerns pointer-arithmetic wraparound in fdt_splice_'s range check, a distinct mechanism/line from this int-multiplication overflow in fdt_open_into, so this is not a duplicate",
+              "Considered whether fdt_num_mem_rsv's own bound is restricted elsewhere (e.g. clamped by total fdt size during parsing) but that implementation is not present in this batch"
+            ],
+            "missing_context": [
+              "Definition/size of struct fdt_reserve_entry is not shown in this batch; the overflow threshold estimate assumes the conventional 16-byte (two uint64_t) layout",
+              "Implementation of fdt_num_mem_rsv() is not shown in this batch, so its exact upper bound relative to the source blob's declared totalsize cannot be confirmed here",
+              "The actual call site invoking fdt_packblocks_(fdt, tmp, mem_rsv_size, struct_size) is truncated from this batch (cuts off at line 443, right after the bufsize check), so it is not directly confirmed from this excerpt that the same corrupted mem_rsv_size value is passed unmodified into fdt_packblocks_'s memmove calls"
+            ],
+            "why_not_false_positive": "The source (attacker-influenced fdt_num_mem_rsv from an untrusted blob) and the sink (the bufsize<newsize guard at line 442 that is supposed to prevent oversized writes) are both present verbatim in this batch, and the multiplication at lines 414-415 has no overflow check despite mem_rsv_size being a plain 32-bit int; fdt_packblocks_, which consumes mem_rsv_size directly in memmove size arguments, is fully defined in the same file, showing the intended consequence of a corrupted size value even though the exact call linking the two is outside the truncated excerpt."
+          }
+        ],
+        "model": "haiku",
+        "provider": "anthropic",
+        "reviewed_files": [
+          "opensrc/helpers/libfdt/fdt_rw.c"
+        ],
+        "no_finding_reason": null
+      },
+      "error": null
+    },
+    {
+      "role": "parser_protocol_gap",
+      "batch_id": "BATCH-479",
+      "response": {
+        "findings": [
+          {
+            "local_id": "F1",
+            "title": "fdt_rw_probe_ passes wrong (constant) mem_rsv_size to block-order validator, bypassing overlap detection for blobs with >0 reservation entries",
+            "cwe": "CWE-20",
+            "category": "parser_and_protocol_invariants",
+            "severity_score": 7,
+            "exploitability_score": 5,
+            "confidence_score": 0.55,
+            "source": {
+              "file": "opensrc/helpers/libfdt/fdt_rw.c",
+              "line": 31,
+              "description": "fdt_rw_probe_ invokes fdt_blocks_misordered_ with mem_rsv_size hard-coded to sizeof(struct fdt_reserve_entry) (i.e. one entry) instead of the true size of the reserved-memory region."
+            },
+            "sink": {
+              "file": "opensrc/helpers/libfdt/fdt_rw.c",
+              "line": 63,
+              "description": "memmove in fdt_splice_ (reached via fdt_splice_mem_rsv_/fdt_splice_struct_ from any FDT_RW_PROBE-guarded API) relocates block data based on offsets whose non-overlap was never actually validated for blobs with more than one mem_rsv entry."
+            },
+            "path": [
+              "Attacker-influenced FDT blob has fdt_off_mem_rsvmap/fdt_off_dt_struct headers and a non-zero fdt_num_mem_rsv() count arranged so the true mem_rsv region (size = (num_rsv+1)*sizeof(entry)) overlaps or abuts off_dt_struct, but a single-entry-sized region would not",
+              "Caller invokes any mutating libfdt API (fdt_add_mem_rsv, fdt_setprop, fdt_add_subnode_namelen, fdt_del_node, etc.), which expands FDT_RW_PROBE(fdt) and calls fdt_rw_probe_",
+              "fdt_rw_probe_ (line 31-32) calls fdt_blocks_misordered_ with mem_rsv_size = sizeof(struct fdt_reserve_entry) rather than fdt_num_mem_rsv(fdt)+1 entries, so the off_dt_struct >= off_mem_rsvmap+mem_rsv_size check is far too permissive and does not detect the real overlap",
+              "fdt_blocks_misordered_ returns false ('not misordered'), FDT_RW_PROBE lets execution continue instead of returning -FDT_ERR_BADLAYOUT",
+              "The mutating call proceeds to fdt_splice_mem_rsv_/fdt_splice_struct_ -> fdt_splice_, which computes bounds only against total blob size (lines 57-61), not per-block boundaries, and memmove's (line 63) data assuming the blocks are correctly laid out, corrupting the overlapping/adjacent region"
+            ],
+            "preconditions": [
+              "Program using libfdt performs a write/mutation operation on an externally supplied or previously-corrupted FDT blob (e.g. a DTB overlay/merge tool) without first calling fdt_open_into to normalize block layout",
+              "The blob has fdt_num_mem_rsv(fdt) > 0 (at least one real reservation entry beyond the terminator) and header offsets crafted so the true mem_rsv region size differs enough from one-entry size to hide real block overlap"
+            ],
+            "evidence": [
+              {
+                "file": "opensrc/helpers/libfdt/fdt_rw.c",
+                "line": 31,
+                "excerpt": "if (fdt_blocks_misordered_(fdt, sizeof(struct fdt_reserve_entry),\n\t\t\t\t   fdt_size_dt_struct(fdt)))"
+              },
+              {
+                "file": "opensrc/helpers/libfdt/fdt_rw.c",
+                "line": 414,
+                "excerpt": "mem_rsv_size = (fdt_num_mem_rsv(fdt)+1)\n\t\t* sizeof(struct fdt_reserve_entry);"
+              },
+              {
+                "file": "opensrc/helpers/libfdt/fdt_rw.c",
+                "line": 16,
+                "excerpt": "return (fdt_off_mem_rsvmap(fdt) < FDT_ALIGN(sizeof(struct fdt_header), 8))\n\t\t|| (fdt_off_dt_struct(fdt) <\n\t\t    (fdt_off_mem_rsvmap(fdt) + mem_rsv_size))"
+              },
+              {
+                "file": "opensrc/helpers/libfdt/fdt_rw.c",
+                "line": 57,
+                "excerpt": "if (((p + oldlen) < p) || ((p + oldlen) > end))\n\t\treturn -FDT_ERR_BADOFFSET;"
+              }
+            ],
+            "counter_evidence_checked": [
+              "fdt_blocks_misordered_ (lines 13-23) takes mem_rsv_size purely as a caller-supplied parameter and performs no independent recomputation from fdt_num_mem_rsv(), so it cannot self-correct the caller's mistake",
+              "fdt_splice_/fdt_splice_mem_rsv_ (lines 52-78) only bound-check against total blob data size (fdt_data_size_), not against per-block (mem_rsv vs struct vs strings) boundaries, so no downstream check compensates for the weakened probe",
+              "Compared against fdt_open_into (line 414), the only other place in this file computing mem_rsv_size, which correctly uses (fdt_num_mem_rsv(fdt)+1)*sizeof(entry) confirming the probe's constant is inconsistent with the intended semantics",
+              "FDT_RO_PROBE (line 27, defined outside this batch) is invoked before the misorder check but is a distinct generic header sanity macro, not a substitute for the block-overlap check that fdt_blocks_misordered_ is specifically designed to perform"
+            ],
+            "missing_context": [
+              "Definition of FDT_RO_PROBE and whether it independently validates mem_rsv-vs-struct region overlap (defined outside this batch, likely in fdt_ro.c/libfdt_internal.h)",
+              "Definitions of fdt_off_mem_rsvmap, fdt_num_mem_rsv, fdt_mem_rsv_w_, and struct fdt_reserve_entry layout/size, needed to fully quantify exact byte-level corruption extent",
+              "Whether any caller in this codebase always normalizes blobs via fdt_open_into before performing mutations, which would reduce real-world reachability"
+            ],
+            "why_not_false_positive": "The file itself shows the correct formula for mem_rsv_size at line 414 ((fdt_num_mem_rsv(fdt)+1)*sizeof(entry)), directly contradicting the constant sizeof(struct fdt_reserve_entry) passed at line 31-32. fdt_blocks_misordered_ has no other means to learn the true region size, so this is a genuine, self-contained logic defect weakening the write-path layout guard for any blob with more than the trivial single reservation entry, not a validation duplicated or corrected elsewhere in this file."
+          }
+        ],
+        "model": "haiku",
+        "no_finding_reason": null,
+        "provider": "anthropic",
+        "reviewed_files": [
+          "opensrc/helpers/libfdt/fdt_rw.c"
+        ]
+      },
+      "error": null
+    }
+  ]
+}
