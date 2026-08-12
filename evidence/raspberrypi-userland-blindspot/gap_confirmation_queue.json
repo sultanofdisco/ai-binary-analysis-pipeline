@@ -1,0 +1,150 @@
+{
+  "items": [
+    {
+      "candidate_id": "CAND-0052",
+      "status": "confirmation_required",
+      "recommended_method": "custom_codeql_query_or_deterministic_AST_checker",
+      "related_codeql_candidates": [],
+      "category": "parser_and_protocol_invariants",
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+        "line": 270,
+        "description": "CommandOpacity branch: command_id is recognized (command matched cmdline_commands), so the option token itself was consumed, but 'used' is only advanced to 2 in the success path."
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+        "line": 290,
+        "description": "return used; propagates a value of 0 to the caller even though the '-opacity'/'-dispnum' token was recognized and processed, contradicting the documented contract 'How many parameters were used, 0,1,2'."
+      },
+      "detected_by": [
+        "parser_protocol_gap"
+      ]
+    },
+    {
+      "candidate_id": "CAND-0053",
+      "status": "confirmation_required",
+      "recommended_method": "custom_codeql_query_or_deterministic_AST_checker",
+      "related_codeql_candidates": [],
+      "category": "authorization_and_trust_boundary_logic",
+      "source": {
+        "file": "containers/avi/avi_reader.c",
+        "line": 1378,
+        "description": "dwFlags field read directly from the attacker-controlled 'avih' AVI header chunk; bit AVIF_TRUSTCKTYPE is later used to decide whether chunk-type-derived keyframe information can be trusted."
+      },
+      "sink": {
+        "file": "containers/avi/avi_reader.c",
+        "line": 1476,
+        "description": "VC_CONTAINER_CAPS_DATA_HAS_KEYFRAME_FLAG is granted unconditionally in the idx1 fallback branch, without checking flags & AVIF_TRUSTCKTYPE."
+      },
+      "detected_by": [
+        "state_authorization_gap"
+      ]
+    },
+    {
+      "candidate_id": "CAND-0054",
+      "status": "confirmation_required",
+      "recommended_method": "custom_codeql_query_or_deterministic_AST_checker",
+      "related_codeql_candidates": [],
+      "category": "parser_protocol",
+      "source": {
+        "file": "containers/avi/avi_reader.c",
+        "line": 1367,
+        "description": "avi_find_chunk() returns the attacker-declared size of the 'avih' sub-chunk into chunk_size, but chunk_size is never checked before parsing the chunk body."
+      },
+      "sink": {
+        "file": "containers/avi/avi_reader.c",
+        "line": 1388,
+        "description": "Fixed sequence of 14 SKIP_U32/READ_U32 calls (56 bytes) unconditionally consumes the avih body regardless of the declared chunk_size captured at line 1367."
+      },
+      "detected_by": [
+        "parser_protocol_gap"
+      ]
+    },
+    {
+      "candidate_id": "CAND-0055",
+      "status": "confirmation_required",
+      "recommended_method": "custom_codeql_query_or_deterministic_AST_checker",
+      "related_codeql_candidates": [],
+      "category": "parser_protocol",
+      "source": {
+        "file": "containers/avi/avi_reader.c",
+        "line": 1434,
+        "description": "p_ctx->priv->pf_close/pf_read/pf_seek are assigned to AVI-specific callbacks midway through avi_reader_open, before the function has committed to returning success (several further fallible steps follow)."
+      },
+      "sink": {
+        "file": "containers/avi/avi_reader.c",
+        "line": 1510,
+        "description": "The error-cleanup path frees module and sets p_ctx->priv->module = NULL, but does not reset p_ctx->priv->pf_read/pf_seek/pf_close, leaving them pointing at AVI callbacks that dereference the now-NULL module if ever invoked."
+      },
+      "detected_by": [
+        "parser_protocol_gap"
+      ]
+    },
+    {
+      "candidate_id": "CAND-0056",
+      "status": "confirmation_required",
+      "recommended_method": "custom_codeql_query_or_deterministic_AST_checker",
+      "related_codeql_candidates": [],
+      "category": "parser_protocol",
+      "source": {
+        "file": "interface/mmal/components/spdif.c",
+        "line": 195,
+        "description": "in_data is defined as in->data already advanced by in->offset, establishing the invariant that in_data[0] is the first valid byte of the frame."
+      },
+      "sink": {
+        "file": "interface/mmal/components/spdif.c",
+        "line": 249,
+        "description": "The byte-swap copy loop indexes in_data with in->offset added a second time, reading from in->data[2*in->offset + i*2 + 1] instead of the intended in->data[in->offset + i*2 + 1]."
+      },
+      "detected_by": [
+        "parser_protocol_gap",
+        "resource_error_gap",
+        "state_authorization_gap"
+      ]
+    },
+    {
+      "candidate_id": "CAND-0057",
+      "status": "confirmation_required",
+      "recommended_method": "custom_codeql_query_or_deterministic_AST_checker",
+      "related_codeql_candidates": [],
+      "category": "state_authorization",
+      "source": {
+        "file": "interface/mmal/components/spdif.c",
+        "line": 220,
+        "description": "Per-buffer sample_rate is compared against the currently configured port_out format; a mismatch triggers an inline reconfiguration signal rather than routing through the event-buffer handling path."
+      },
+      "sink": {
+        "file": "interface/mmal/components/spdif.c",
+        "line": 230,
+        "description": "Function returns 0 after mutating port_in->format and emitting a format-changed event, but without setting port_out->priv->module->needs_configuring — the only flag checked at function entry (line 108) to pause reprocessing until the output is reconfigured."
+      },
+      "detected_by": [
+        "state_authorization_gap"
+      ]
+    },
+    {
+      "candidate_id": "CAND-0058",
+      "status": "confirmation_required",
+      "recommended_method": "custom_codeql_query_or_deterministic_AST_checker",
+      "related_codeql_candidates": [],
+      "category": "parser_and_protocol_invariants",
+      "source": {
+        "file": "interface/mmal/components/spdif.c",
+        "line": 198,
+        "description": "Length sanity check only guarantees in->length >= 5, validating access to in_data[0..4]."
+      },
+      "sink": {
+        "file": "interface/mmal/components/spdif.c",
+        "line": 240,
+        "description": "out->data[5] = in_data[5] & 0x7; reads in_data[5], the 6th byte, which is not covered by the preceding length>=5 check."
+      },
+      "detected_by": [
+        "parser_protocol_gap"
+      ]
+    }
+  ],
+  "counts": {
+    "codeql_correlated": 0,
+    "confirmation_required": 7
+  }
+}

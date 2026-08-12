@@ -1,0 +1,180 @@
+{
+  "repository": "<local-workspace>/work/userland",
+  "source_file_count": 654,
+  "generated_at": "2026-08-12T20:40:33.740996+00:00",
+  "git_origin": "https://github.com/raspberrypi/userland.git",
+  "expected_repository_url": "https://github.com/raspberrypi/userland",
+  "target_repository_match": true,
+  "total_batches": 910,
+  "selected_batches": [
+    "BATCH-159",
+    "BLINDSPOT-001",
+    "BLINDSPOT-002"
+  ],
+  "codeql": {
+    "enabled": true,
+    "required": true,
+    "available": true,
+    "executed": true,
+    "cli": "<local-workspace>/work/tools/codeql-v2.26.2/codeql/codeql.exe",
+    "cached": true,
+    "sarif": "<local-workspace>/outputs/raspberrypi-userland-codeql-runs/repo-5dccd546390bb322/codeql/results.sarif",
+    "raw_candidate_count": 92,
+    "candidate_count": 51,
+    "suppressed_candidate_count": 41
+  },
+  "selection": {
+    "mode": "hybrid_blindspot",
+    "requested_batches": 3,
+    "codeql_alert_batches": 1,
+    "blindspot_no_alert_batches": 2,
+    "coverage_fallback_batches": 0,
+    "functions_extracted": 4332,
+    "functions_touched_by_observed_codeql_alerts": 48,
+    "observed_codeql_alerts": 92,
+    "selected": [
+      {
+        "batch_id": "BATCH-159",
+        "selection_origin": "codeql_alert",
+        "blindspot_score": null,
+        "functions": []
+      },
+      {
+        "batch_id": "BLINDSPOT-001",
+        "selection_origin": "blindspot_no_codeql_alert",
+        "blindspot_score": 30,
+        "functions": [
+          {
+            "function_id": "containers/avi/avi_reader.c:1331:avi_reader_open",
+            "name": "avi_reader_open",
+            "file": "containers/avi/avi_reader.c",
+            "start_line": 1331,
+            "end_line": 1513,
+            "char_count": 6570,
+            "codeql_touched": false,
+            "blindspot_score": 30,
+            "signals": [
+              {
+                "signal": "parser_or_decoder_surface",
+                "points": 3,
+                "category": "parser_protocol",
+                "detail": "function or path has parser/reader semantics"
+              },
+              {
+                "signal": "external_input_operations",
+                "points": 4,
+                "category": "parser_protocol",
+                "detail": "5 input-read operations"
+              },
+              {
+                "signal": "cross_field_dimensions",
+                "points": 4,
+                "category": "parser_protocol",
+                "detail": "32 size/count/offset references"
+              },
+              {
+                "signal": "input_dependent_progress",
+                "points": 4,
+                "category": "parser_protocol",
+                "detail": "5 loops with dimension-like state"
+              },
+              {
+                "signal": "status_then_success_return",
+                "points": 4,
+                "category": "resource_error",
+                "detail": "status/result assignments coexist with a success return"
+              },
+              {
+                "signal": "multi_field_state_mutation",
+                "points": 4,
+                "category": "state_authorization",
+                "detail": "16 structure field writes"
+              },
+              {
+                "signal": "multi_path_error_cleanup",
+                "points": 2,
+                "category": "resource_error",
+                "detail": "goto or cleanup/error label"
+              },
+              {
+                "signal": "size_driven_memory_operation",
+                "points": 2,
+                "category": "resource_error",
+                "detail": "memory operation uses size/count-like state"
+              },
+              {
+                "signal": "branch_dense_logic",
+                "points": 3,
+                "category": "state_authorization",
+                "detail": "25 branch points"
+              }
+            ],
+            "dominant_category": "parser_protocol"
+          }
+        ]
+      },
+      {
+        "batch_id": "BLINDSPOT-002",
+        "selection_origin": "blindspot_no_codeql_alert",
+        "blindspot_score": 21,
+        "functions": [
+          {
+            "function_id": "interface/mmal/components/spdif.c:98:spdif_do_processing",
+            "name": "spdif_do_processing",
+            "file": "interface/mmal/components/spdif.c",
+            "start_line": 98,
+            "end_line": 281,
+            "char_count": 6020,
+            "codeql_touched": false,
+            "blindspot_score": 21,
+            "signals": [
+              {
+                "signal": "cross_field_dimensions",
+                "points": 4,
+                "category": "parser_protocol",
+                "detail": "36 size/count/offset references"
+              },
+              {
+                "signal": "input_dependent_progress",
+                "points": 2,
+                "category": "parser_protocol",
+                "detail": "1 loops with dimension-like state"
+              },
+              {
+                "signal": "status_then_success_return",
+                "points": 4,
+                "category": "resource_error",
+                "detail": "status/result assignments coexist with a success return"
+              },
+              {
+                "signal": "multi_field_state_mutation",
+                "points": 4,
+                "category": "state_authorization",
+                "detail": "16 structure field writes"
+              },
+              {
+                "signal": "multi_path_error_cleanup",
+                "points": 2,
+                "category": "resource_error",
+                "detail": "goto or cleanup/error label"
+              },
+              {
+                "signal": "size_driven_memory_operation",
+                "points": 2,
+                "category": "resource_error",
+                "detail": "memory operation uses size/count-like state"
+              },
+              {
+                "signal": "branch_dense_logic",
+                "points": 3,
+                "category": "state_authorization",
+                "detail": "25 branch points"
+              }
+            ],
+            "dominant_category": "resource_error"
+          }
+        ]
+      }
+    ]
+  }
+}

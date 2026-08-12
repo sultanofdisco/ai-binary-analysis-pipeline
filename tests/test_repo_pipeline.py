@@ -9,11 +9,125 @@ from pathlib import Path
 from binsec_pipeline.codeql import sarif_to_candidates
 from binsec_pipeline.repo_pipeline import (
     analyze_repository, fp_gate, local_evidence_checks, make_batches,
-    select_analysis_batches,
+    run_repository_dynamic_validation, select_analysis_batches,
+    select_dynamic_candidates, select_hybrid_analysis_batches, select_verification_queue,
 )
+from binsec_pipeline.blindspot import extract_functions
 
 
 class MultiAgentRepositoryTests(unittest.TestCase):
+    def test_consensus_candidate_is_first_in_verification_queue(self) -> None:
+        candidates = [
+            {"candidate_id": "CODEQL-HIGH", "priority_score": 10, "category": "memory", "batch_ids": [], "detected_by": ["codeql"]},
+            {"candidate_id": "CONSENSUS", "priority_score": 2, "category": "parser", "batch_ids": ["BLINDSPOT-001"],
+             "detected_by": ["state_authorization_gap", "resource_error_gap", "parser_protocol_gap"]},
+        ]
+        queue = select_verification_queue(candidates, 2, blindspot_slots=1)
+        self.assertEqual(queue[0]["candidate_id"], "CONSENSUS")
+
+    def test_validation_queue_reserves_blindspot_slots(self) -> None:
+        candidates = [
+            {"candidate_id": "CODEQL-HIGH", "priority_score": 10, "category": "memory", "batch_ids": []},
+            {"candidate_id": "CODEQL-MID", "priority_score": 9, "category": "integer", "batch_ids": []},
+            {"candidate_id": "BLIND-A", "priority_score": 3, "category": "parser", "batch_ids": ["BLINDSPOT-001"]},
+            {"candidate_id": "BLIND-B", "priority_score": 2, "category": "state", "batch_ids": ["BLINDSPOT-002"]},
+        ]
+        queue = select_verification_queue(candidates, 3, blindspot_slots=2)
+        self.assertEqual([item["candidate_id"] for item in queue[:2]], ["BLIND-A", "BLIND-B"])
+        self.assertEqual(queue[2]["candidate_id"], "CODEQL-HIGH")
+
+    def test_hold_only_dynamic_runner_keeps_isolated_reproduction_on_hold(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            repo, run_dir = root / "repo", root / "run"
+            repo.mkdir()
+            source = repo / "candidate.c"
+            source.write_text("int candidate(void) { return 0; }\n", encoding="utf-8")
+            runner = root / "runner.py"
+            runner.write_text(
+                "import json, sys\n"
+                "request = json.load(sys.stdin)\n"
+                "print(json.dumps({'status':'reproduced','scope':'isolated_harness',"
+                "'sanitizer_evidence':True,'summary':'fixture','evidence':[]}))\n",
+                encoding="utf-8",
+            )
+            candidate = {
+                "candidate_id": "CAND-0001", "title": "candidate", "priority_score": 4,
+                "detected_by": ["state_authorization_gap", "resource_error_gap"],
+                "source": {"file": "candidate.c", "line": 1},
+                "sink": {"file": "candidate.c", "line": 1}, "evidence": [],
+            }
+            gate = {"decisions": [{
+                "candidate_id": "CAND-0001", "decision": "hold", "reasons": [],
+                "local_evidence_checks": {"passed": True, "failures": []},
+                "independent_detector_count": 2, "claude_verification": None,
+            }], "counts": {"pass": 0, "hold": 1, "manual_review": 0, "reject": 0}}
+            policy = {"dynamic": {
+                "mode": "execute", "sandbox_runner_command": [sys.executable, str(runner)],
+                "timeout_seconds": 30, "max_candidates": 1,
+                "minimum_independent_detectors": 2,
+            }}
+            self.assertEqual(select_dynamic_candidates([candidate], gate, policy), [candidate])
+            dynamic, final_gate = run_repository_dynamic_validation(
+                repo, run_dir, [candidate], gate, policy
+            )
+            self.assertEqual(dynamic["reproduced_candidates"], 1)
+            self.assertEqual(dynamic["target_confirmed_candidates"], 0)
+            self.assertEqual(final_gate["counts"]["hold"], 1)
+            self.assertIn("target reachability remains unproven", final_gate["decisions"][0]["reasons"][-1])
+
+    def test_blindspot_extraction_marks_observed_codeql_function(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            source = repo / "parser.c"
+            source.write_text(
+                "int alerted(char *p, int len) { return p[len]; }\n"
+                "int parse_frame(char *p, int length, int count) {\n"
+                "  int status = read(0, p, length);\n"
+                "  while (count--) { if (length > 0) length--; }\n"
+                "  return 0;\n}\n",
+                encoding="utf-8",
+            )
+            alerts = [{"sink": {"file": "parser.c", "line": 1}, "source": {"file": "parser.c", "line": 1}}]
+            functions = extract_functions(repo, [source], alerts)
+            by_name = {item["name"]: item for item in functions}
+            self.assertTrue(by_name["alerted"]["codeql_touched"])
+            self.assertFalse(by_name["parse_frame"]["codeql_touched"])
+            self.assertGreaterEqual(by_name["parse_frame"]["blindspot_score"], 6)
+
+    def test_hybrid_selection_adds_no_alert_functions(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            files = []
+            for name in ("alerted.c", "parse.c", "resource.c"):
+                path = repo / name
+                path.write_text(
+                    ("int alerted(char *p, int len) { return p[len]; }\n" if name == "alerted.c" else "")
+                    + f"int parse_{name.replace('.', '_')}(char *p, int length, int count) {{\n"
+                    "  int status = read(0, p, length);\n"
+                    "  while (count--) { if (length > 0) length--; }\n"
+                    "  return 0;\n}\n",
+                    encoding="utf-8",
+                )
+                files.append(path)
+            batches = make_batches(repo, files, {"repository": {"batch_max_chars": 250}})
+            alert = {
+                "local_id": "CODEQL-0001", "category": "test", "severity_score": 8,
+                "confidence_score": .8, "source": {"file": "alerted.c", "line": 1},
+                "sink": {"file": "alerted.c", "line": 1}, "evidence": [],
+            }
+            policy = {
+                "repository": {"batch_max_chars": 1000},
+                "selection": {"codeql_batches": 1, "blindspot_batches": 2, "blindspot_min_score": 6},
+            }
+            selected, _, manifest = select_hybrid_analysis_batches(
+                repo, files, batches, [alert], [alert], policy, 3
+            )
+            self.assertEqual([item["selection_origin"] for item in selected].count("codeql_alert"), 1)
+            self.assertEqual([item["selection_origin"] for item in selected].count("blindspot_no_codeql_alert"), 2)
+            self.assertTrue(all(not item["codeql_touched"] for batch in selected[1:] for item in batch["functions"]))
+            self.assertEqual(manifest["blindspot_no_alert_batches"], 2)
+
     def test_high_precision_codeql_plus_claude_can_pass_without_duplicate_llm_detection(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             repo = Path(directory)

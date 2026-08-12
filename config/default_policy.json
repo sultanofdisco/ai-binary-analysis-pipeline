@@ -46,6 +46,9 @@
     "max_candidates_per_rule": 12,
     "exclude_path_segments": ["test", "tests", "test_apps", "examples"]
   },
+  "selection": {
+    "mode": "codeql_priority"
+  },
   "multi_agent": {
     "primary_runner": {
       "command": [],
@@ -76,6 +79,9 @@
     "mode": "plan_only",
     "sandbox_runner_command": [],
     "timeout_seconds": 300,
+    "max_candidates": 3,
+    "minimum_independent_detectors": 2,
+    "required_for_hold": false,
     "network": "disabled",
     "memory_mb": 512,
     "max_processes": 32,

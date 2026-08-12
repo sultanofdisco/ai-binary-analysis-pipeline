@@ -1,0 +1,692 @@
+{
+  "results": [
+    {
+      "role": "state_authorization_gap",
+      "batch_id": "BATCH-159",
+      "response": {
+        "findings": [],
+        "model": "haiku",
+        "provider": "anthropic",
+        "reviewed_files": [
+          "host_applications/linux/apps/raspicam/RaspiHelpers.h",
+          "host_applications/linux/apps/raspicam/RaspiPreview.c"
+        ],
+        "no_finding_reason": "Reviewed for state/authorization/call-order semantic gaps. raspipreview_destroy() correctly null-guards state->preview_component before mmal_component_destroy and resets it to NULL, preventing double-free/UAF on repeated destroy calls. raspipreview_create()'s error path only destroys the locally-created 'preview' pointer and never writes to state->preview_component until full success (line 158), so a failed create does not corrupt or double-set component state within this function alone. Two possible multi-call/state-consistency quirks were identified but could not be turned into evidenced findings without caller context absent from this batch: (1) calling raspipreview_create() twice on the same state without an intervening raspipreview_destroy() would silently leak the first MMAL component when state->preview_component is overwritten at line 158, since there is no guard rejecting re-creation over an existing non-NULL preview_component; (2) in raspipreview_parse_cmdline's CommandOpacity branch (lines 270-275), a failed sscanf still mutates params->opacity to a default while leaving 'used' at 0, which is inconsistent with the 'used' contract documented for the other branches and could cause a caller's argv-advancement loop to reprocess the same token. Neither caller (RaspiStill.c/RaspiVid.c or similar driving code, and the cmdline dispatch loop that consumes the 'used' return value) is present in this batch, so reachability and real security impact (resource exhaustion vs. inert leak; argument re-parsing vs. benign no-op) cannot be established per the evidence rules, and both were omitted rather than reported as weak hypotheses. The scanf-return-value issue at RaspiPreview.c:248 is already covered by CODEQL-0001 and not duplicated.\""
+      },
+      "error": null
+    },
+    {
+      "role": "resource_error_gap",
+      "batch_id": "BATCH-159",
+      "response": {
+        "provider": "anthropic",
+        "model": "haiku",
+        "findings": [],
+        "reviewed_files": [
+          "host_applications/linux/apps/raspicam/RaspiHelpers.h",
+          "host_applications/linux/apps/raspicam/RaspiPreview.c"
+        ],
+        "no_finding_reason": "Reviewed raspipreview_create/destroy for partial-init and cleanup asymmetry: the error path (goto error) only sets state->preview_component after mmal_component_enable succeeds, and destroys the local 'preview' handle on any earlier failure, so no dangling/partially-initialized component is exposed to the caller on error. raspipreview_destroy correctly null-checks and nulls out the pointer after destroy, so no double-free pattern is visible in this batch. A theoretical resource leak exists if raspipreview_create were invoked twice on the same state without an intervening raspipreview_destroy (state->preview_component is unconditionally overwritten at line 158), but no caller in this batch demonstrates that call pattern, so reachability/attacker-control cannot be established here (see missing_context). The sscanf-related state issues in raspipreview_parse_cmdline (lines 248, 271, 283) are parsing/validation gaps already represented by CODEQL-0001 (incorrectly-checked-scanf) under the format_string category, which is verify_only per the coverage map; a related partial-match variant (sscanf returning 1-3 instead of 0/4) was considered but produces no security-relevant consequence (only stale display-window coordinates), so it does not meet the security-impact bar for a new finding.\""
+      },
+      "error": null
+    },
+    {
+      "role": "parser_protocol_gap",
+      "batch_id": "BATCH-159",
+      "response": {
+        "findings": [
+          {
+            "local_id": "PPG-0001",
+            "title": "raspipreview_parse_cmdline returns 0 consumed-parameters on failed numeric parse for recognized options, violating its own contract and breaking caller argv synchronization",
+            "cwe": "CWE-707",
+            "category": "parser_and_protocol_invariants",
+            "severity_score": 3.5,
+            "exploitability_score": 2.5,
+            "confidence_score": 0.45,
+            "source": {
+              "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+              "line": 270,
+              "description": "CommandOpacity branch: command_id is recognized (command matched cmdline_commands), so the option token itself was consumed, but 'used' is only advanced to 2 in the success path."
+            },
+            "sink": {
+              "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+              "line": 290,
+              "description": "return used; propagates a value of 0 to the caller even though the '-opacity'/'-dispnum' token was recognized and processed, contradicting the documented contract 'How many parameters were used, 0,1,2'."
+            },
+            "path": [
+              "argv[i] == \"-opacity\" or \"-dispnum\" passed as arg1",
+              "raspicli_get_command_id matches command_id (recognized, not -1)",
+              "sscanf(arg2, ...) fails to parse a numeric value from arg2",
+              "params->opacity/display_num set to a hardcoded default, but 'used' local var is never incremented from its initial value of 0",
+              "function returns 0 at line 290",
+              "caller (outside this batch) interprets 0 as 'command not recognized / no arguments consumed', per the documented return contract"
+            ],
+            "preconditions": [
+              "Program invoked with '-opacity' or '-dispnum' followed by a non-numeric or unparsable argument",
+              "Caller's cmdline loop relies on the documented return semantics (0 = command unrecognized, 1/2 = tokens consumed) to advance its argv index or to fall through to other *_parse_cmdline handlers"
+            ],
+            "evidence": [
+              {
+                "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+                "line": 227,
+                "excerpt": "int raspipreview_parse_cmdline(RASPIPREVIEW_PARAMETERS *params, const char *arg1, const char *arg2)"
+              },
+              {
+                "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+                "line": 229,
+                "excerpt": "int command_id, used = 0, num_parameters;"
+              },
+              {
+                "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+                "line": 270,
+                "excerpt": "case CommandOpacity: // Define preview window opacity\n      if (sscanf(arg2, \"%u\", &params->opacity) != 1)\n         params->opacity = 255;\n      else\n         used = 2;\n      break;"
+              },
+              {
+                "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+                "line": 282,
+                "excerpt": "case CommandDisplayNum:\n      if (sscanf(arg2, \"%d\", &params->display_num) != 1)\n         params->display_num = -1;\n      else\n         used = 2;\n      break;"
+              },
+              {
+                "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+                "line": 225,
+                "excerpt": "* @return How many parameters were used, 0,1,2"
+              },
+              {
+                "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+                "line": 263,
+                "excerpt": "case CommandFullScreen: // Want full screen preview mode (overrides display rect)\n      params->wantPreview = 1;\n      params->wantFullScreenPreview = 1;\n\n      used = 1;\n      break;"
+              },
+              {
+                "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+                "line": 290,
+                "excerpt": "return used;"
+              }
+            ],
+            "counter_evidence_checked": [
+              "Verified CommandPreview (lines 242-261) always sets used=2 regardless of sscanf result, so this class of bug does not affect that branch (and is distinct from the already-flagged CODEQL-0001 unchecked-EOF issue on the same line).",
+              "Verified CommandFullScreen and CommandDisablePreview always set used=1 for recognized commands with no argument, confirming the codebase's intended invariant is 'recognized command => used >= 1'.",
+              "Confirmed num_parameters/arg2==NULL guard at line 237 only rejects missing arg2, not an arg2 that fails to parse numerically, so the failure path is reachable for a syntactically-present but invalid argument (e.g. '-opacity abc')."
+            ],
+            "missing_context": [
+              "The caller of raspipreview_parse_cmdline (e.g. the main argv-processing loop in RaspiStill.c/RaspiVid.c) is not in this batch, so the exact consequence of a spurious 0 return (infinite loop, silent misparse of '-opacity' as an unknown token, or fallthrough to another *_parse_cmdline handler that could reinterpret 'abc' as an unrelated option) cannot be confirmed from this file alone.",
+              "Definition of RASPIPREVIEW_PARAMETERS (opacity/display_num field types) is not in this batch."
+            ],
+            "why_not_false_positive": "The violated invariant (recognized command must report used>=1) is demonstrated within this file by contrasting the CommandOpacity/CommandDisplayNum failure paths against every other case in the same switch, all of which unconditionally set used>=1 once command_id is recognized. This is a self-contained contract violation in the parser's return-value protocol, independent of any specific caller, though its ultimate blast radius depends on caller logic not present in this batch."
+          }
+        ],
+        "model": "haiku",
+        "provider": "anthropic",
+        "reviewed_files": [
+          "host_applications/linux/apps/raspicam/RaspiHelpers.h",
+          "host_applications/linux/apps/raspicam/RaspiPreview.c"
+        ],
+        "no_finding_reason": null
+      },
+      "error": null
+    },
+    {
+      "role": "state_authorization_gap",
+      "batch_id": "BLINDSPOT-001",
+      "response": {
+        "findings": [
+          {
+            "local_id": "SAG-1",
+            "title": "AVIF_TRUSTCKTYPE trust flag inconsistently enforced when granting DATA_HAS_KEYFRAME_FLAG capability",
+            "cwe": "CWE-807",
+            "category": "authorization_and_trust_boundary_logic",
+            "severity_score": 4.5,
+            "exploitability_score": 3,
+            "confidence_score": 0.4,
+            "source": {
+              "file": "containers/avi/avi_reader.c",
+              "line": 1378,
+              "description": "dwFlags field read directly from the attacker-controlled 'avih' AVI header chunk; bit AVIF_TRUSTCKTYPE is later used to decide whether chunk-type-derived keyframe information can be trusted."
+            },
+            "sink": {
+              "file": "containers/avi/avi_reader.c",
+              "line": 1476,
+              "description": "VC_CONTAINER_CAPS_DATA_HAS_KEYFRAME_FLAG is granted unconditionally in the idx1 fallback branch, without checking flags & AVIF_TRUSTCKTYPE."
+            },
+            "path": [
+              "avi_reader_open reads dwFlags from the untrusted AVI header into `flags` (line 1378)",
+              "When a seekable stream has a per-track index, HAS_INDEX and DATA_HAS_KEYFRAME_FLAG are only both granted if `flags & AVIF_TRUSTCKTYPE` holds (lines 1457-1462)",
+              "When no per-track index exists but a global 'idx1' chunk is found, the same DATA_HAS_KEYFRAME_FLAG capability is granted unconditionally, bypassing the AVIF_TRUSTCKTYPE check entirely (lines 1469-1477)",
+              "Downstream consumers of VC_CONTAINER_CAPS_DATA_HAS_KEYFRAME_FLAG (outside this batch) will treat chunk-type-derived keyframe markers from the idx1 index as trustworthy even when the file itself declared chunk types untrustworthy"
+            ],
+            "preconditions": [
+              "Stream is seekable (STREAM_SEEKABLE true)",
+              "No per-track index_offset found on any track (forces the idx1 fallback branch)",
+              "An 'idx1' chunk is present and successfully located",
+              "dwFlags in the attacker-supplied AVI header does NOT set AVIF_TRUSTCKTYPE"
+            ],
+            "evidence": [
+              {
+                "file": "containers/avi/avi_reader.c",
+                "line": 1460,
+                "excerpt": "if (flags & AVIF_TRUSTCKTYPE)\n            p_ctx->capabilities |= VC_CONTAINER_CAPS_DATA_HAS_KEYFRAME_FLAG;"
+              },
+              {
+                "file": "containers/avi/avi_reader.c",
+                "line": 1475,
+                "excerpt": "p_ctx->capabilities |= VC_CONTAINER_CAPS_HAS_INDEX;\n            p_ctx->capabilities |= VC_CONTAINER_CAPS_DATA_HAS_KEYFRAME_FLAG;"
+              }
+            ],
+            "counter_evidence_checked": [
+              "Checked whether the idx1 branch is reachable only when the AVIF_TRUSTCKTYPE-gated branch was already taken (it is not — they are mutually exclusive if/else branches keyed on per-track index presence, not on the trust flag)",
+              "Checked whether some earlier code forces flags & AVIF_TRUSTCKTYPE before reaching this point — no such check exists between line 1378 and line 1476",
+              "Considered that this asymmetry might be intentional (idx1 is a well-defined global index format vs. per-track OpenDML index), but the capability name and the parallel structure of both branches strongly suggest the same trust semantics were intended for both"
+            ],
+            "missing_context": [
+              "Definition/usage of VC_CONTAINER_CAPS_DATA_HAS_KEYFRAME_FLAG in downstream demux/seek code to confirm the concrete security or correctness impact of an incorrectly granted flag",
+              "Semantics of the per-track priv->module->index_offset field (set in avi_read_stream_header_list, not in this batch) to fully confirm it represents a comparable 'index' concept to idx1",
+              "Original AVI/RIFF spec commentary in the surrounding codebase, if any, documenting intended AVIF_TRUSTCKTYPE semantics"
+            ],
+            "why_not_false_positive": "Both branches are structurally parallel implementations of the same capability grant (HAS_INDEX + DATA_HAS_KEYFRAME_FLAG) reachable within the same function and same untrusted-file-driven control flow; one path explicitly gates the keyframe-flag capability on the header's own trust assertion (AVIF_TRUSTCKTYPE) while the other omits that gate entirely, so an attacker-crafted file that leaves AVIF_TRUSTCKTYPE unset can still obtain the keyframe-flag capability purely by ensuring no per-track index is present and supplying an idx1 chunk instead."
+          }
+        ],
+        "reviewed_files": [
+          "containers/avi/avi_reader.c"
+        ],
+        "no_finding_reason": null,
+        "provider": "anthropic",
+        "model": "haiku"
+      },
+      "error": null
+    },
+    {
+      "role": "resource_error_gap",
+      "batch_id": "BLINDSPOT-001",
+      "response": {
+        "model": "haiku",
+        "provider": "anthropic",
+        "findings": [],
+        "reviewed_files": [
+          "containers/avi/avi_reader.c"
+        ],
+        "no_finding_reason": "Reviewed avi_reader_open (lines 1331-1513) for partial-initialization, sticky-error, and cleanup-asymmetry defects. The allocation/cleanup pairing is consistent: module is NULL-initialized before its first use so the early `if (module) free(module)` at the error label is safe on every goto path, including the pre-allocation status check at line 1390-1391. The track-allocation loop (1406-1410) breaks on a failed vc_container_allocate_track without advancing tracks_num, so the error-label free loop (1506-1507) iterates only over successfully allocated tracks and never touches the NULL/never-allocated slot, avoiding a double free or free-of-NULL-as-partial-object issue. At the error label, p_ctx->tracks is set to NULL (1508) and tracks_num to 0 (1509) before module (which backs the tracks array) is freed (1510), so no dangling pointer to freed memory is left in p_ctx after an error return. All five loops in the function are bounded by num_streams (already clamped to AVI_TRACKS_MAX at line 1400-1404) or by tracks_num, so no forward-progress/resource-amplification issue is present. The one item that could plausibly matter -- what p_ctx->tracks_num / p_ctx->priv->module contain if this open routine is invoked by a container-sniffing dispatcher after a different format reader partially populated the same p_ctx and failed -- cannot be assessed from this batch alone, since the caller/dispatch code and p_ctx initialization are not included. Per the evidence rules this was treated as missing context and not reported as a finding rather than speculated on.\""
+      },
+      "error": null
+    },
+    {
+      "role": "parser_protocol_gap",
+      "batch_id": "BLINDSPOT-001",
+      "response": {
+        "findings": [
+          {
+            "local_id": "F1",
+            "title": "avih chunk declared size never validated against fixed 56-byte field consumption (parser desync)",
+            "cwe": "CWE-130",
+            "category": "parser_protocol",
+            "severity_score": 4,
+            "exploitability_score": 3,
+            "confidence_score": 0.55,
+            "source": {
+              "file": "containers/avi/avi_reader.c",
+              "line": 1367,
+              "description": "avi_find_chunk() returns the attacker-declared size of the 'avih' sub-chunk into chunk_size, but chunk_size is never checked before parsing the chunk body."
+            },
+            "sink": {
+              "file": "containers/avi/avi_reader.c",
+              "line": 1388,
+              "description": "Fixed sequence of 14 SKIP_U32/READ_U32 calls (56 bytes) unconditionally consumes the avih body regardless of the declared chunk_size captured at line 1367."
+            },
+            "path": [
+              "avi_find_chunk() returns declared 'avih' size into chunk_size (1367)",
+              "chunk_size is not compared to the 56 bytes about to be consumed",
+              "SKIP_U32/READ_U32 sequence (1375-1388) reads a hardcoded 56-byte structure irrespective of the declared boundary",
+              "subsequent chunk lookups (avi_find_list for 'movi', avi_find_chunk for 'idx1') resume from a stream position that may now be inside what should have been the next chunk if chunk_size < 56"
+            ],
+            "preconditions": [
+              "Attacker supplies a crafted AVI file whose 'avih' LIST/chunk declares a size smaller than the fixed 56-byte AVIMAINHEADER structure (a malformed but not out-of-range value)"
+            ],
+            "evidence": [
+              {
+                "file": "containers/avi/avi_reader.c",
+                "line": 1367,
+                "excerpt": "status = avi_find_chunk(p_ctx, VC_FOURCC('a','v','i','h'), &chunk_size);"
+              },
+              {
+                "file": "containers/avi/avi_reader.c",
+                "line": 1375,
+                "excerpt": "SKIP_U32(p_ctx, \"dwMicroSecPerFrame\");"
+              },
+              {
+                "file": "containers/avi/avi_reader.c",
+                "line": 1381,
+                "excerpt": "num_streams = READ_U32(p_ctx, \"dwStreams\");"
+              },
+              {
+                "file": "containers/avi/avi_reader.c",
+                "line": 1388,
+                "excerpt": "SKIP_U32(p_ctx, \"dwReserved3\");"
+              }
+            ],
+            "counter_evidence_checked": [
+              "STREAM_STATUS(p_ctx) is checked once at line 1390 and would catch a hard EOF/stream error triggered by reading past the end of the underlying stream, so this cannot itself cause an out-of-bounds read of the stream buffer (the read primitives are stream-abstraction calls, not raw pointer arithmetic in this file)",
+              "num_streams (read as part of the fixed 56-byte block) is subsequently clamped to AVI_TRACKS_MAX at line 1400-1404, limiting any downstream array-indexing impact even if its value is drawn from misaligned bytes"
+            ],
+            "missing_context": [
+              "Definition of SKIP_U32/READ_U32/avi_find_chunk (not in this batch) to confirm whether they enforce any per-chunk boundary internally in addition to overall stream bounds",
+              "Whether any wrapping LIST size check elsewhere in the container framework restores synchronization before the next avi_find_list/avi_find_chunk call"
+            ],
+            "why_not_false_positive": "The declared chunk_size for 'avih' is captured into a local variable at line 1367 and never referenced again until it is overwritten by the next avi_find_list call at line 1422; nothing in the shown code compares it to the exact byte count consumed by the fixed field sequence at lines 1375-1388, so a chunk shorter than 56 bytes causes the parser to read attacker-controlled bytes belonging to a following chunk as if they were avih header fields, desynchronizing subsequent chunk parsing (movi/idx1 lookups) — a genuine declared-vs-consumed length invariant gap distinct from the buffer-bounds/integer-arithmetic CodeQL categories."
+          },
+          {
+            "local_id": "F2",
+            "title": "Stream read/seek callbacks installed before open success is finalized are not rolled back on the error path",
+            "cwe": "CWE-459",
+            "category": "parser_protocol",
+            "severity_score": 5,
+            "exploitability_score": 3,
+            "confidence_score": 0.35,
+            "source": {
+              "file": "containers/avi/avi_reader.c",
+              "line": 1434,
+              "description": "p_ctx->priv->pf_close/pf_read/pf_seek are assigned to AVI-specific callbacks midway through avi_reader_open, before the function has committed to returning success (several further fallible steps follow)."
+            },
+            "sink": {
+              "file": "containers/avi/avi_reader.c",
+              "line": 1510,
+              "description": "The error-cleanup path frees module and sets p_ctx->priv->module = NULL, but does not reset p_ctx->priv->pf_read/pf_seek/pf_close, leaving them pointing at AVI callbacks that dereference the now-NULL module if ever invoked."
+            },
+            "path": [
+              "avi_reader_open assigns p_ctx->priv->pf_close/pf_read/pf_seek at lines 1434-1436",
+              "further fallible operations continue (idx1 lookup, avi_reader_seek call, STREAM_STATUS check at line 1501)",
+              "on failure the code jumps to error: (1504), frees module, sets p_ctx->priv->module = NULL (1511), and returns a non-SUCCESS status without clearing pf_read/pf_seek/pf_close (1504-1512)"
+            ],
+            "preconditions": [
+              "avi_reader_open must fail after line 1436 but before line 1502 (e.g. the STREAM_STATUS check at line 1501 fails)",
+              "the calling framework must, after receiving a failed open status, still be capable of invoking p_ctx->priv->pf_read or pf_seek on this p_ctx (e.g. does not immediately destroy/reset priv on open failure)"
+            ],
+            "evidence": [
+              {
+                "file": "containers/avi/avi_reader.c",
+                "line": 1434,
+                "excerpt": "p_ctx->priv->pf_close = avi_reader_close;\n   p_ctx->priv->pf_read = avi_reader_read;\n   p_ctx->priv->pf_seek = avi_reader_seek;"
+              },
+              {
+                "file": "containers/avi/avi_reader.c",
+                "line": 1501,
+                "excerpt": "if((status = STREAM_STATUS(p_ctx)) != VC_CONTAINER_SUCCESS) goto error;"
+              },
+              {
+                "file": "containers/avi/avi_reader.c",
+                "line": 1510,
+                "excerpt": "if (module) free(module);\n   p_ctx->priv->module = NULL;\n   return status;"
+              }
+            ],
+            "counter_evidence_checked": [
+              "p_ctx->tracks/tracks_num are correctly unwound in the error path (lines 1506-1509), showing the author does perform partial rollback for some fields, but pf_read/pf_seek/pf_close are omitted from that rollback",
+              "It is plausible the surrounding container framework (not shown) always discards or fully resets p_ctx->priv when pf_open returns non-SUCCESS, which would make this unreachable; this could not be confirmed from the batch"
+            ],
+            "missing_context": [
+              "The generic container framework's pf_open dispatch loop (e.g. vc_containers.c) to determine whether it invokes pf_read/pf_seek or reuses the same p_ctx after a failed avi_reader_open, or whether it resets/frees priv itself",
+              "Implementation of avi_reader_read and avi_reader_seek to confirm they dereference p_ctx->priv->module without a NULL check"
+            ],
+            "why_not_false_positive": "The assignment of read/seek/close callbacks and the error-path cleanup are both fully visible in this batch and are asymmetric: module and tracks are unwound on error but the callback pointers are not, so the object's on-error state is a mix of 'never opened' (module=NULL, tracks=NULL) and 'opened' (priv callbacks point to functions expecting a valid module) — a concrete partial-initialization/state-invariant violation in the shown code, independent of what the caller does with it."
+          }
+        ],
+        "model": "haiku",
+        "provider": "anthropic",
+        "reviewed_files": [
+          "containers/avi/avi_reader.c"
+        ],
+        "no_finding_reason": null
+      },
+      "error": null
+    },
+    {
+      "role": "state_authorization_gap",
+      "batch_id": "BLINDSPOT-002",
+      "response": {
+        "provider": "anthropic",
+        "model": "haiku",
+        "findings": [
+          {
+            "local_id": "SPDIF-1",
+            "title": "Redundant application of in->offset causes out-of-bounds read during AC3 byte-swap copy",
+            "cwe": "CWE-125",
+            "category": "parser_protocol",
+            "severity_score": 6.5,
+            "exploitability_score": 5,
+            "confidence_score": 0.7,
+            "source": {
+              "file": "interface/mmal/components/spdif.c",
+              "line": 195,
+              "description": "in_data is defined as in->data already advanced by in->offset, establishing the invariant that in_data[0] is the first valid byte of the frame."
+            },
+            "sink": {
+              "file": "interface/mmal/components/spdif.c",
+              "line": 249,
+              "description": "The byte-swap copy loop indexes in_data with in->offset added a second time, reading from in->data[2*in->offset + i*2 + 1] instead of the intended in->data[in->offset + i*2 + 1]."
+            },
+            "path": [
+              "in = mmal_queue_get(...) supplies an attacker/upstream-influenced buffer with header fields offset and length (line 111)",
+              "in_data = in->data + in->offset established as the offset-normalized frame pointer (line 195)",
+              "AC3 header sanity checks correctly use in_data[0..5] without re-adding offset (lines 198-216)",
+              "byte-order branch re-adds in->offset a second time inside the loop bound by frame_size (lines 245-251), unlike the sibling memcpy branch which correctly uses in_data directly (line 254)",
+              "resulting read index can exceed the buffer's valid [offset, offset+length) region by an extra in->offset bytes, potentially beyond alloc_size"
+            ],
+            "preconditions": [
+              "Input buffer's AC3 sync-word check at lines 204-205 passes (note: this check itself is weak, using OR instead of AND between the two candidate byte patterns)",
+              "in_data[0] == 0x0B branch is taken (le/be swap path)",
+              "in->offset is non-zero when the buffer is delivered to this component (common when upstream strips a container/parser header)",
+              "frame_size computed at line 238 is large enough that 2*in->offset + frame_size*2 exceeds the buffer's actual allocation"
+            ],
+            "evidence": [
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 195,
+                "excerpt": "in_data = in->data + in->offset;"
+              },
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 245,
+                "excerpt": "if (in_data[0] == 0x0B)"
+              },
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 249,
+                "excerpt": "out->data[8+i*2] = in_data[in->offset+i*2+1];"
+              },
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 250,
+                "excerpt": "out->data[8+i*2+1] = in_data[in->offset+i*2];"
+              },
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 254,
+                "excerpt": "memcpy(out->data + 8, in_data, in->length);"
+              }
+            ],
+            "counter_evidence_checked": [
+              "Checked whether frame_size is bounded (MMAL_MIN(in->length, spdif_frame_size-8)/2 at line 238) — it is, but this only bounds the loop trip count, not the base index which is already shifted by the duplicated offset.",
+              "Checked the sibling else-branch memcpy (line 254) which uses in_data without re-adding offset, confirming the loop's extra +in->offset is inconsistent with the established in_data convention rather than intentional.",
+              "Checked lock/unlock pairing around this region (lines 193-194, 259-260) — buffers are locked/unlocked correctly, so this is not a use-after-unlock issue, purely an index computation defect."
+            ],
+            "missing_context": [
+              "Actual numeric values of SPDIF_AC3_FRAME_SIZE/SPDIF_EAC3_FRAME_SIZE and typical/maximum in->offset produced by upstream decoders feeding this port, needed to quantify how far past alloc_size the read can go.",
+              "Whether mmal_buffer_header_mem_lock or an underlying allocator adds guard/tail padding that could absorb small over-reads."
+            ],
+            "why_not_false_positive": "The invariant that in_data already encodes in->offset is unambiguous from its definition at line 195 and is honored everywhere else in the function (header checks at 198-216, sample-rate byte at 214, and the memcpy at line 254). Only the byte-swap loop at lines 249-250 breaks this invariant by re-adding in->offset, which is a clear semantic inconsistency rather than an intended double-indirection; this class of aliasing/redundant-offset bug is unlikely to be caught by a generic bounds-check dataflow query because the flagged expression is a syntactically valid, in-bounds-looking array index whose error only manifests when the pointer-base-plus-offset invariant established earlier in the function is considered."
+          },
+          {
+            "local_id": "SPDIF-2",
+            "title": "Sample-rate mismatch path mutates port format and signals reconfiguration without setting the needs_configuring gate used to pause processing",
+            "cwe": "CWE-841",
+            "category": "state_authorization",
+            "severity_score": 4.5,
+            "exploitability_score": 3.5,
+            "confidence_score": 0.35,
+            "source": {
+              "file": "interface/mmal/components/spdif.c",
+              "line": 220,
+              "description": "Per-buffer sample_rate is compared against the currently configured port_out format; a mismatch triggers an inline reconfiguration signal rather than routing through the event-buffer handling path."
+            },
+            "sink": {
+              "file": "interface/mmal/components/spdif.c",
+              "line": 230,
+              "description": "Function returns 0 after mutating port_in->format and emitting a format-changed event, but without setting port_out->priv->module->needs_configuring — the only flag checked at function entry (line 108) to pause reprocessing until the output is reconfigured."
+            },
+            "path": [
+              "Every call re-fetches an input buffer and compares its sample_rate to port_out->format->es->audio.sample_rate (line 220)",
+              "On mismatch, port_in->format->es->audio.sample_rate is overwritten and a format-changed event is sent to notify downstream (lines 224-225)",
+              "Both buffers are put back onto their internal queues and the function returns 0 (lines 226-230) instead of being routed through the guarded event-buffer path (lines 116-138) which normally precedes any needs_configuring transition",
+              "Because port_out->format is not updated here, the next invocation's guard at line 108 does not block re-entry, and line 220's comparison will again find a mismatch for the same or subsequent buffers until an external actor reconfigures port_out"
+            ],
+            "preconditions": [
+              "Caller invokes spdif_do_processing repeatedly (e.g., in a processing loop) without an intervening backoff",
+              "Downstream does not promptly reconfigure port_out's format in response to the emitted event",
+              "needs_configuring is only ever set via a code path not present in this batch (its setter is not shown)"
+            ],
+            "evidence": [
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 108,
+                "excerpt": "if (port_out->priv->module->needs_configuring)\n      return 0;"
+              },
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 220,
+                "excerpt": "if (sample_rate != port_out->format->es->audio.sample_rate)"
+              },
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 224,
+                "excerpt": "port_in->format->es->audio.sample_rate = sample_rate;"
+              },
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 225,
+                "excerpt": "spdif_send_event_format_changed(component, port_out, port_in->format);"
+              },
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 230,
+                "excerpt": "return 0;"
+              }
+            ],
+            "counter_evidence_checked": [
+              "Checked the alternate, event-buffer-driven format-change path (lines 116-138): it also does not visibly set needs_configuring within this batch, so the asymmetry may be benign if the flag is set elsewhere in a way that both paths eventually reach — this weakens rather than eliminates the concern since no such reachability is shown here.",
+              "Checked whether mmal_queue_put_back could reorder buffers to avoid a tight spin — semantics of mmal_queue_put_back are not defined in this batch."
+            ],
+            "missing_context": [
+              "Definition/setter of MMAL_COMPONENT_MODULE_T.needs_configuring and where port_out->format is actually updated to match port_in's new sample rate.",
+              "The outer scheduling loop that invokes spdif_do_processing, to determine whether returning 0 here causes tight re-invocation versus a bounded retry/backoff.",
+              "Semantics of mmal_queue_put_back (front vs back of queue) which determines whether the same mismatched buffer is retried immediately."
+            ],
+            "why_not_false_positive": "The code demonstrably mutates port_in's format and emits a reconfiguration event through a different control path than the one gated by needs_configuring, and does not itself set that flag, so on its face there is no guaranteed forward-progress or re-entry guard for this specific state transition; confidence is kept low precisely because the setter of needs_configuring and the caller's retry behavior are not present in this batch, so full reachability of a stuck/spinning state cannot be established from the supplied code alone."
+          }
+        ],
+        "reviewed_files": [
+          "interface/mmal/components/spdif.c"
+        ],
+        "no_finding_reason": null
+      },
+      "error": null
+    },
+    {
+      "role": "resource_error_gap",
+      "batch_id": "BLINDSPOT-002",
+      "response": {
+        "findings": [
+          {
+            "local_id": "spdif-001",
+            "title": "Out-of-bounds read from duplicated buffer offset in AC3 byte-swap copy loop",
+            "cwe": "CWE-125",
+            "category": "buffer_bounds",
+            "severity_score": 6,
+            "exploitability_score": 5,
+            "confidence_score": 0.55,
+            "source": {
+              "file": "interface/mmal/components/spdif.c",
+              "line": 195,
+              "description": "in_data is computed as in->data offset by the attacker/upstream-controlled buffer header field in->offset"
+            },
+            "sink": {
+              "file": "interface/mmal/components/spdif.c",
+              "line": 249,
+              "description": "Byte-swap copy loop re-adds in->offset to the already-offset in_data pointer, reading in_data[in->offset + i*2 (+1)] instead of in_data[i*2 (+1)]"
+            },
+            "path": [
+              "Upstream producer sets in->offset on the input MMAL_BUFFER_HEADER_T (line 195 shows it is applied once to form in_data)",
+              "spdif_do_processing selects the big-endian AC3 sync branch when in_data[0]==0x0B (line 245)",
+              "The per-sample copy loop indexes in_data with in->offset added a second time (lines 249-250), reading at a position offset by in->offset beyond the intended in_data[i*2] location",
+              "Bytes read from this out-of-bounds location are written into out->data (lines 249-250) which is later delivered downstream via mmal_port_buffer_header_callback(port_out, out) (line 271)"
+            ],
+            "preconditions": [
+              "in->offset is non-zero (an offset of 0 makes the bug a no-op)",
+              "The input frame is detected as big-endian AC3 (in_data[0]==0x0B), selecting the byte-swap branch rather than the else-branch memcpy at line 254",
+              "in->length >= 5 so the frame passes the minimal sanity check at line 198"
+            ],
+            "evidence": [
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 195,
+                "excerpt": "in_data = in->data + in->offset;"
+              },
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 249,
+                "excerpt": "out->data[8+i*2] = in_data[in->offset+i*2+1];"
+              },
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 250,
+                "excerpt": "out->data[8+i*2+1] = in_data[in->offset+i*2];"
+              },
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 254,
+                "excerpt": "memcpy(out->data + 8, in_data, in->length);"
+              }
+            ],
+            "counter_evidence_checked": [
+              "Checked the length sanity check at line 198 (in->length < 5 -> discard): it only bounds the minimum length, it does not constrain in->offset or prevent the doubled-offset read from exceeding the buffer.",
+              "Checked the output-buffer size validation at line 175 (out->alloc_size < spdif_frame_size): this bounds the write side only, not the read side of in_data.",
+              "Compared against the sibling else-branch at line 254, which correctly uses memcpy(out->data+8, in_data, in->length) without re-adding in->offset, confirming the byte-swap branch's double addition is inconsistent with the function's own intended addressing convention."
+            ],
+            "missing_context": [
+              "The code that sets in->offset for buffers arriving on port_in (e.g., the upstream producing component or parser) is not present in this batch, so the exact degree of attacker control over its value cannot be confirmed from this file alone.",
+              "in->alloc_size for the input buffer is not shown, so whether the extra offset stays within the same allocation (over-reading stale/adjacent data in-buffer) or crosses the allocation boundary entirely cannot be determined from this batch."
+            ],
+            "why_not_false_positive": "The pointer in_data already incorporates in->offset (line 195); the subsequent loop re-adds in->offset a second time when indexing in_data (lines 249-250), which is inconsistent with the equivalent non-swapped copy at line 254 that indexes in_data directly. This is a concrete arithmetic bug, not a stylistic difference, and no bounds check in the shown code constrains in->offset relative to the buffer's actual size before this read occurs."
+          }
+        ],
+        "provider": "anthropic",
+        "model": "haiku",
+        "reviewed_files": [
+          "interface/mmal/components/spdif.c"
+        ],
+        "no_finding_reason": null
+      },
+      "error": null
+    },
+    {
+      "role": "parser_protocol_gap",
+      "batch_id": "BLINDSPOT-002",
+      "response": {
+        "findings": [
+          {
+            "local_id": "spdif-offset-double-apply",
+            "title": "Double application of in->offset causes out-of-bounds/incorrect read in AC3 byte-swap loop",
+            "cwe": "CWE-125",
+            "category": "parser_and_protocol_invariants",
+            "severity_score": 6.5,
+            "exploitability_score": 5,
+            "confidence_score": 0.7,
+            "source": {
+              "file": "interface/mmal/components/spdif.c",
+              "line": 195,
+              "description": "in_data is computed as in->data + in->offset, already incorporating the buffer's offset field, which is protocol state supplied by the upstream producer of the input buffer."
+            },
+            "sink": {
+              "file": "interface/mmal/components/spdif.c",
+              "line": 249,
+              "description": "in_data[in->offset+i*2+1] / in_data[in->offset+i*2] re-apply in->offset on top of the already offset-adjusted pointer in_data, effectively indexing at in->data + 2*in->offset + i*2(+1)."
+            },
+            "path": [
+              "in->offset set by upstream component that filled/queued the input buffer (protocol/cross-field state, not re-validated here)",
+              "spdif_do_processing computes in_data = in->data + in->offset at line 195, correctly folding the offset into the pointer",
+              "the byte-swap copy loop (lines 247-251) indexes in_data with in->offset added a second time, producing an effective read address of in->data + 2*in->offset + i*2(+1)",
+              "for any in->offset > 0, this reads from a location the frame_size/length bounds check (line 238, MMAL_MIN(in->length, spdif_frame_size-8)/2) never accounted for, since that bound was computed relative to the correctly-offset in_data, not the doubly-offset address actually read",
+              "the resulting bytes are copied directly into the S/PDIF output buffer at out->data[8+i*2] and delivered downstream via mmal_port_buffer_header_callback(port_out, out) at line 271"
+            ],
+            "preconditions": [
+              "in->offset is non-zero for the buffer reaching this component (buffer offset is a standard MMAL_BUFFER_HEADER_T field set by whichever upstream component/producer filled the buffer, e.g. a demuxer or ring-buffer wrapper feeding partial buffers)",
+              "in_data[0] == 0x0B branch is taken (i.e. the AC3 sync bytes are in non-swapped order), which selects the buggy loop instead of the else-branch memcpy that does not double-apply the offset"
+            ],
+            "evidence": [
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 195,
+                "excerpt": "in_data = in->data + in->offset;"
+              },
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 249,
+                "excerpt": "out->data[8+i*2] = in_data[in->offset+i*2+1];"
+              },
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 250,
+                "excerpt": "out->data[8+i*2+1] = in_data[in->offset+i*2];"
+              },
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 254,
+                "excerpt": "memcpy(out->data + 8, in_data, in->length);"
+              }
+            ],
+            "counter_evidence_checked": [
+              "Checked the sibling else-branch (line 254) which uses in_data directly with no extra offset term, confirming in_data already fully encodes the intended read base and that the if-branch's extra '+in->offset' is inconsistent, not an intentional double-indexing convention",
+              "Checked the frame_size bound (line 238) is derived from in->length via in_data's already-offset base, so it does not constrain the doubly-offset address actually dereferenced in the loop",
+              "Checked there is no re-clamping or offset-reset between line 195 and line 249 that would neutralize the second addition"
+            ],
+            "missing_context": [
+              "Actual allocation size (alloc_size) and layout of the buffer backing in->data, to quantify how far past the intended region the doubled offset reads relative to the true allocation boundary",
+              "Call sites/upstream components that populate in->offset for AC3 audio destined to this SPDIF output component, to establish whether offset is ever non-zero in practice or attacker-influenced (e.g., via crafted container/stream causing a demuxer to emit non-zero-offset buffers)"
+            ],
+            "why_not_false_positive": "This is a plain arithmetic inconsistency visible entirely within the supplied function body: in_data is defined once as an offset-adjusted pointer (line 195) and is used correctly without additional offset elsewhere (line 254), but the byte-swap loop re-adds in->offset on top of the already-offset pointer, which is a cross-field protocol-state composition bug rather than a simple fixed-size buffer overrun that generic bounds-check queries target."
+          },
+          {
+            "local_id": "spdif-length-off-by-one",
+            "title": "Length validation checks for >=5 bytes but code later reads a 6th byte",
+            "cwe": "CWE-125",
+            "category": "parser_and_protocol_invariants",
+            "severity_score": 3.5,
+            "exploitability_score": 2.5,
+            "confidence_score": 0.45,
+            "source": {
+              "file": "interface/mmal/components/spdif.c",
+              "line": 198,
+              "description": "Length sanity check only guarantees in->length >= 5, validating access to in_data[0..4]."
+            },
+            "sink": {
+              "file": "interface/mmal/components/spdif.c",
+              "line": 240,
+              "description": "out->data[5] = in_data[5] & 0x7; reads in_data[5], the 6th byte, which is not covered by the preceding length>=5 check."
+            },
+            "path": [
+              "in->length is attacker/upstream-controlled data length for the AC3 frame",
+              "line 198 rejects frames with in->length < 5, implying the code treats length==5 as an acceptable, fully-parsed frame",
+              "line 240 unconditionally reads in_data[5] (the bsmod field) whenever the frame passes the sync-word and sample-rate checks, regardless of whether length was 5 or larger"
+            ],
+            "preconditions": [
+              "in->length == 5 exactly (minimum value accepted by the guard at line 198)",
+              "the 5 bytes present pass the sync-word check (lines 204-205) and sample-rate derivation (line 214-216), and the sample rate matches the current output format so the function does not take the early-return format-change path at line 220-231"
+            ],
+            "evidence": [
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 198,
+                "excerpt": "if (in->length < 5)"
+              },
+              {
+                "file": "interface/mmal/components/spdif.c",
+                "line": 240,
+                "excerpt": "out->data[5] = in_data[5] & 0x7; /* bsmod */"
+              }
+            ],
+            "counter_evidence_checked": [
+              "Confirmed no additional length check (e.g. in->length < 6) exists between lines 198 and 240 that would catch the length==5 case",
+              "Considered that mmal buffers are typically allocated with alloc_size >= length and slack padding, which would make this an over-read of stale/uninitialized bytes within the same allocation rather than a hard crash, reducing severity but not eliminating the invariant violation"
+            ],
+            "missing_context": [
+              "Typical/minimum alloc_size used for input buffers on this port, to determine whether the 6th byte read is likely to land within the same heap allocation (info read of uninitialized memory) or truly out of the allocated region (crash/OOB read)"
+            ],
+            "why_not_false_positive": "The length guard's stated invariant (>=5 bytes checked at line 198) does not match the actual number of bytes the parser consumes before reaching the output stage (6 bytes, via in_data[5] at line 240); this is a concrete off-by-one between declared-valid length and consumed length local to this function, independent of any CodeQL buffer-bounds candidate for this file (none supplied)."
+          }
+        ],
+        "model": "haiku",
+        "provider": "anthropic",
+        "reviewed_files": [
+          "interface/mmal/components/spdif.c"
+        ],
+        "no_finding_reason": null
+      },
+      "error": null
+    }
+  ]
+}

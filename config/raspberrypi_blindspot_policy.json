@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "limits": {
+    "llm_timeout_seconds": 300
+  },
+  "repository": {
+    "expected_repository_url": "https://github.com/raspberrypi/userland",
+    "source_extensions": [".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp"],
+    "exclude_directories": [".git", "build", "out", "dist", "third_party"],
+    "max_file_bytes": 524288,
+    "batch_max_chars": 14000,
+    "required_batch_results": 3
+  },
+  "codeql": {
+    "enabled": true,
+    "required": true,
+    "cli": null,
+    "build_mode": "none",
+    "query_suite": "codeql/cpp-queries:codeql-suites/cpp-security-extended.qls",
+    "timeout_seconds": 3600,
+    "reuse_results": true,
+    "minimum_precision": "medium",
+    "max_candidates_per_rule": 12,
+    "exclude_path_segments": ["test", "tests", "test_apps", "examples"]
+  },
+  "selection": {
+    "mode": "hybrid_blindspot",
+    "codeql_batches": 1,
+    "blindspot_batches": 2,
+    "blindspot_min_score": 6
+  },
+  "multi_agent": {
+    "primary_runner": {
+      "command": [
+        "{python}",
+        "{project}\\scripts\\claude_code_analysis_runner.py"
+      ],
+      "environment": {
+        "CLAUDE_PRIMARY_MODEL": "haiku",
+        "CLAUDE_MAX_BUDGET_USD": "0.25"
+      },
+      "role_environment": {
+        "state_authorization_gap": {
+          "CLAUDE_MAX_BUDGET_USD": "0.50"
+        },
+        "resource_error_gap": {
+          "CLAUDE_MAX_BUDGET_USD": "0.50"
+        },
+        "parser_protocol_gap": {
+          "CLAUDE_MAX_BUDGET_USD": "0.50"
+        }
+      }
+    },
+    "claude_validator": {
+      "command": [
+        "{python}",
+        "{project}\\scripts\\claude_code_validator.py"
+      ],
+      "environment": {
+        "CLAUDE_VALIDATOR_MODEL": "sonnet",
+        "CLAUDE_MAX_BUDGET_USD": "0.50"
+      },
+      "required_for_pass": true,
+      "required_provider": "anthropic",
+      "accept_confidence": 0.75,
+      "max_validations": 5,
+      "blindspot_validation_slots": 2
+    },
+    "max_parallel_agents": 2,
+    "cache_enabled": true
+  },
+  "fp_gate": {
+    "require_existing_file": true,
+    "require_valid_line": true,
+    "require_excerpt_match": true,
+    "require_source_and_sink": true,
+    "minimum_independent_detectors": 2,
+    "allow_single_detector_with_claude_accept": false,
+    "allow_codeql_with_claude_accept": true,
+    "minimum_codeql_precision_for_single_detector": "high"
+  },
+  "dynamic": {
+    "mode": "execute",
+    "sandbox_runner_command": [
+      "{python}",
+      "{project}\\scripts\\candidate_dynamic_runner.py"
+    ],
+    "environment": {
+      "ASAN_BACKEND": "auto"
+    },
+    "timeout_seconds": 120,
+    "max_candidates": 2,
+    "minimum_independent_detectors": 2,
+    "required_for_hold": true,
+    "network": "disabled",
+    "sanitizer": "address"
+  }
+}

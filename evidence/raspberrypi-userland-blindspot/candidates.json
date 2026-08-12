@@ -1,0 +1,4744 @@
+{
+  "findings": [
+    {
+      "local_id": "CODEQL-0001",
+      "origin": "codeql",
+      "title": "The result of scanf is only checked against 0, but it can also return EOF.",
+      "cwe": "CWE-253",
+      "category": "cpp/incorrectly-checked-scanf",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.8,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+        "line": 248,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+        "line": 248,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/raspicam/RaspiPreview.c:248"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+          "line": 248,
+          "excerpt": "tmp = sscanf(arg2, \"%d,%d,%d,%d\","
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+          "line": 248,
+          "excerpt": "tmp = sscanf(arg2, \"%d,%d,%d,%d\","
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-159"
+      ],
+      "codeql": {
+        "rule_id": "cpp/incorrectly-checked-scanf",
+        "precision": "high",
+        "security_severity": "7.5",
+        "help_uri": null,
+        "raw_message": "The result of scanf is only checked against 0, but it can also return EOF."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0001",
+      "priority_score": 2.9
+    },
+    {
+      "local_id": "CODEQL-0006",
+      "origin": "codeql",
+      "title": "Multiplication result may overflow 'unsigned int' before it is converted to 'long long'.",
+      "cwe": "CWE-190",
+      "category": "cpp/integer-multiplication-cast-to-long",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.8,
+      "source": {
+        "file": "containers/mp4/mp4_reader.c",
+        "line": 1662,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/mp4/mp4_reader.c",
+        "line": 1662,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/mp4/mp4_reader.c:1662"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/mp4/mp4_reader.c",
+          "line": 1662,
+          "excerpt": "state->duration += state->sample_duration * state->sample_duration_count;"
+        },
+        {
+          "file": "containers/mp4/mp4_reader.c",
+          "line": 1662,
+          "excerpt": "state->duration += state->sample_duration * state->sample_duration_count;"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-836"
+      ],
+      "codeql": {
+        "rule_id": "cpp/integer-multiplication-cast-to-long",
+        "precision": "high",
+        "security_severity": "8.1",
+        "help_uri": null,
+        "raw_message": "Multiplication result may overflow 'unsigned int' before it is converted to 'long long'."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0002",
+      "priority_score": 2.9
+    },
+    {
+      "local_id": "CODEQL-0007",
+      "origin": "codeql",
+      "title": "Multiplication result may overflow 'unsigned int' before it is converted to 'long long'.",
+      "cwe": "CWE-190",
+      "category": "cpp/integer-multiplication-cast-to-long",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.8,
+      "source": {
+        "file": "containers/mp4/mp4_reader.c",
+        "line": 1667,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/mp4/mp4_reader.c",
+        "line": 1667,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/mp4/mp4_reader.c:1667"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/mp4/mp4_reader.c",
+          "line": 1667,
+          "excerpt": "state->duration += samples * state->sample_duration;"
+        },
+        {
+          "file": "containers/mp4/mp4_reader.c",
+          "line": 1667,
+          "excerpt": "state->duration += samples * state->sample_duration;"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-836"
+      ],
+      "codeql": {
+        "rule_id": "cpp/integer-multiplication-cast-to-long",
+        "precision": "high",
+        "security_severity": "8.1",
+        "help_uri": null,
+        "raw_message": "Multiplication result may overflow 'unsigned int' before it is converted to 'long long'."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0003",
+      "priority_score": 2.9
+    },
+    {
+      "local_id": "CODEQL-0008",
+      "origin": "codeql",
+      "title": "Multiplication result may overflow 'unsigned int' before it is converted to 'long long'.",
+      "cwe": "CWE-190",
+      "category": "cpp/integer-multiplication-cast-to-long",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.8,
+      "source": {
+        "file": "containers/mp4/mp4_reader.c",
+        "line": 1253,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/mp4/mp4_reader.c",
+        "line": 1253,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/mp4/mp4_reader.c:1253"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/mp4/mp4_reader.c",
+          "line": 1253,
+          "excerpt": "track_module->sample_table[table].entry_size * state->sample_table[table].entry;"
+        },
+        {
+          "file": "containers/mp4/mp4_reader.c",
+          "line": 1253,
+          "excerpt": "track_module->sample_table[table].entry_size * state->sample_table[table].entry;"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-798"
+      ],
+      "codeql": {
+        "rule_id": "cpp/integer-multiplication-cast-to-long",
+        "precision": "high",
+        "security_severity": "8.1",
+        "help_uri": null,
+        "raw_message": "Multiplication result may overflow 'unsigned int' before it is converted to 'long long'."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0004",
+      "priority_score": 2.9
+    },
+    {
+      "local_id": "CODEQL-0009",
+      "origin": "codeql",
+      "title": "Multiplication result may overflow 'unsigned int' before it is converted to 'long long'.",
+      "cwe": "CWE-190",
+      "category": "cpp/integer-multiplication-cast-to-long",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.8,
+      "source": {
+        "file": "containers/core/containers_time.h",
+        "line": 98,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/core/containers_time.h",
+        "line": 98,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/core/containers_time.h:98"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/core/containers_time.h",
+          "line": 98,
+          "excerpt": "time->time += increment * time->time_base;"
+        },
+        {
+          "file": "containers/core/containers_time.h",
+          "line": 98,
+          "excerpt": "time->time += increment * time->time_base;"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-027"
+      ],
+      "codeql": {
+        "rule_id": "cpp/integer-multiplication-cast-to-long",
+        "precision": "high",
+        "security_severity": "8.1",
+        "help_uri": null,
+        "raw_message": "Multiplication result may overflow 'unsigned int' before it is converted to 'long long'."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0005",
+      "priority_score": 2.9
+    },
+    {
+      "local_id": "CODEQL-0010",
+      "origin": "codeql",
+      "title": "Multiplication result may overflow 'unsigned int' before it is converted to 'long long'.",
+      "cwe": "CWE-190",
+      "category": "cpp/integer-multiplication-cast-to-long",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.8,
+      "source": {
+        "file": "containers/raw/raw_video_reader.c",
+        "line": 343,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/raw/raw_video_reader.c",
+        "line": 343,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/raw/raw_video_reader.c:343"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/raw/raw_video_reader.c",
+          "line": 343,
+          "excerpt": "SEEK(ctx, module->data_offset + module->frames *"
+        },
+        {
+          "file": "containers/raw/raw_video_reader.c",
+          "line": 343,
+          "excerpt": "SEEK(ctx, module->data_offset + module->frames *"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-512"
+      ],
+      "codeql": {
+        "rule_id": "cpp/integer-multiplication-cast-to-long",
+        "precision": "high",
+        "security_severity": "8.1",
+        "help_uri": null,
+        "raw_message": "Multiplication result may overflow 'unsigned int' before it is converted to 'long long'."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0006",
+      "priority_score": 2.9
+    },
+    {
+      "local_id": "CODEQL-0011",
+      "origin": "codeql",
+      "title": "Multiplication result may overflow 'int' before it is converted to 'long long'.",
+      "cwe": "CWE-190",
+      "category": "cpp/integer-multiplication-cast-to-long",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.8,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+        "line": 1493,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+        "line": 1493,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/raspicam/RaspiStill.c:1493"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+          "line": 1493,
+          "excerpt": "this_delay_ms += nskip * state->timelapse;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+          "line": 1493,
+          "excerpt": "this_delay_ms += nskip * state->timelapse;"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-808"
+      ],
+      "codeql": {
+        "rule_id": "cpp/integer-multiplication-cast-to-long",
+        "precision": "high",
+        "security_severity": "8.1",
+        "help_uri": null,
+        "raw_message": "Multiplication result may overflow 'int' before it is converted to 'long long'."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0007",
+      "priority_score": 2.9
+    },
+    {
+      "local_id": "CODEQL-0012",
+      "origin": "codeql",
+      "title": "Multiplication result may overflow 'int' before it is converted to 'long long'.",
+      "cwe": "CWE-190",
+      "category": "cpp/integer-multiplication-cast-to-long",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.8,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+        "line": 1495,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+        "line": 1495,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/raspicam/RaspiStill.c:1495"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+          "line": 1495,
+          "excerpt": "next_frame_ms += (nskip + 1) * state->timelapse;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+          "line": 1495,
+          "excerpt": "next_frame_ms += (nskip + 1) * state->timelapse;"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-808"
+      ],
+      "codeql": {
+        "rule_id": "cpp/integer-multiplication-cast-to-long",
+        "precision": "high",
+        "security_severity": "8.1",
+        "help_uri": null,
+        "raw_message": "Multiplication result may overflow 'int' before it is converted to 'long long'."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0008",
+      "priority_score": 2.9
+    },
+    {
+      "local_id": "CODEQL-0013",
+      "origin": "codeql",
+      "title": "Multiplication result may overflow 'int' before it is converted to 'long long'.",
+      "cwe": "CWE-190",
+      "category": "cpp/integer-multiplication-cast-to-long",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.8,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/RaspiStillYUV.c",
+        "line": 923,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/RaspiStillYUV.c",
+        "line": 923,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/raspicam/RaspiStillYUV.c:923"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiStillYUV.c",
+          "line": 923,
+          "excerpt": "this_delay_ms += nskip * state->timelapse;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiStillYUV.c",
+          "line": 923,
+          "excerpt": "this_delay_ms += nskip * state->timelapse;"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-683"
+      ],
+      "codeql": {
+        "rule_id": "cpp/integer-multiplication-cast-to-long",
+        "precision": "high",
+        "security_severity": "8.1",
+        "help_uri": null,
+        "raw_message": "Multiplication result may overflow 'int' before it is converted to 'long long'."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0009",
+      "priority_score": 2.9
+    },
+    {
+      "local_id": "CODEQL-0014",
+      "origin": "codeql",
+      "title": "Multiplication result may overflow 'int' before it is converted to 'long long'.",
+      "cwe": "CWE-190",
+      "category": "cpp/integer-multiplication-cast-to-long",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.8,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/RaspiStillYUV.c",
+        "line": 925,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/RaspiStillYUV.c",
+        "line": 925,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/raspicam/RaspiStillYUV.c:925"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiStillYUV.c",
+          "line": 925,
+          "excerpt": "next_frame_ms += (nskip + 1) * state->timelapse;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiStillYUV.c",
+          "line": 925,
+          "excerpt": "next_frame_ms += (nskip + 1) * state->timelapse;"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-683"
+      ],
+      "codeql": {
+        "rule_id": "cpp/integer-multiplication-cast-to-long",
+        "precision": "high",
+        "security_severity": "8.1",
+        "help_uri": null,
+        "raw_message": "Multiplication result may overflow 'int' before it is converted to 'long long'."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0010",
+      "priority_score": 2.9
+    },
+    {
+      "local_id": "CODEQL-0015",
+      "origin": "codeql",
+      "title": "Multiplication result may overflow 'int' before it is converted to 'size_t'.",
+      "cwe": "CWE-190",
+      "category": "cpp/integer-multiplication-cast-to-long",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.8,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/RaspiTexUtil.c",
+        "line": 474,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/RaspiTexUtil.c",
+        "line": 474,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/raspicam/RaspiTexUtil.c:474"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiTexUtil.c",
+          "line": 474,
+          "excerpt": "*buffer_size = state->width * state->height * bytes_per_pixel;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiTexUtil.c",
+          "line": 474,
+          "excerpt": "*buffer_size = state->width * state->height * bytes_per_pixel;"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-545"
+      ],
+      "codeql": {
+        "rule_id": "cpp/integer-multiplication-cast-to-long",
+        "precision": "high",
+        "security_severity": "8.1",
+        "help_uri": null,
+        "raw_message": "Multiplication result may overflow 'int' before it is converted to 'size_t'."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0011",
+      "priority_score": 2.9
+    },
+    {
+      "local_id": "CODEQL-0016",
+      "origin": "codeql",
+      "title": "Multiplication result may overflow 'int' before it is converted to 'unsigned long long'.",
+      "cwe": "CWE-190",
+      "category": "cpp/integer-multiplication-cast-to-long",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.8,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/imv_examples/imv2pgm.c",
+        "line": 70,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/imv_examples/imv2pgm.c",
+        "line": 70,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/raspicam/imv_examples/imv2pgm.c:70"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/imv_examples/imv2pgm.c",
+          "line": 70,
+          "excerpt": "imv = malloc((mbx+1)*mby*sizeof(INLINE_MOTION_VECTOR));"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/imv_examples/imv2pgm.c",
+          "line": 70,
+          "excerpt": "imv = malloc((mbx+1)*mby*sizeof(INLINE_MOTION_VECTOR));"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-151"
+      ],
+      "codeql": {
+        "rule_id": "cpp/integer-multiplication-cast-to-long",
+        "precision": "high",
+        "security_severity": "8.1",
+        "help_uri": null,
+        "raw_message": "Multiplication result may overflow 'int' before it is converted to 'unsigned long long'."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0012",
+      "priority_score": 2.9
+    },
+    {
+      "local_id": "CODEQL-0017",
+      "origin": "codeql",
+      "title": "Multiplication result may overflow 'int' before it is converted to 'unsigned long long'.",
+      "cwe": "CWE-190",
+      "category": "cpp/integer-multiplication-cast-to-long",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.8,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/imv_examples/imv2pgm.c",
+        "line": 71,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/imv_examples/imv2pgm.c",
+        "line": 71,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/raspicam/imv_examples/imv2pgm.c:71"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/imv_examples/imv2pgm.c",
+          "line": 71,
+          "excerpt": "memcpy ( &imv[0], &buffer[0], (mbx+1)*mby*sizeof(INLINE_MOTION_VECTOR) );"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/imv_examples/imv2pgm.c",
+          "line": 71,
+          "excerpt": "memcpy ( &imv[0], &buffer[0], (mbx+1)*mby*sizeof(INLINE_MOTION_VECTOR) );"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-151"
+      ],
+      "codeql": {
+        "rule_id": "cpp/integer-multiplication-cast-to-long",
+        "precision": "high",
+        "security_severity": "8.1",
+        "help_uri": null,
+        "raw_message": "Multiplication result may overflow 'int' before it is converted to 'unsigned long long'."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0013",
+      "priority_score": 2.9
+    },
+    {
+      "local_id": "CODEQL-0020",
+      "origin": "codeql",
+      "title": "Range check relying on pointer overflow.",
+      "cwe": "CWE-758",
+      "category": "cpp/pointer-overflow-check",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.8,
+      "source": {
+        "file": "opensrc/helpers/libfdt/fdt_rw.c",
+        "line": 57,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "opensrc/helpers/libfdt/fdt_rw.c",
+        "line": 57,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "opensrc/helpers/libfdt/fdt_rw.c:57"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "opensrc/helpers/libfdt/fdt_rw.c",
+          "line": 57,
+          "excerpt": "if (((p + oldlen) < p) || ((p + oldlen) > end))"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_rw.c",
+          "line": 57,
+          "excerpt": "if (((p + oldlen) < p) || ((p + oldlen) > end))"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-479"
+      ],
+      "codeql": {
+        "rule_id": "cpp/pointer-overflow-check",
+        "precision": "high",
+        "security_severity": "2.1",
+        "help_uri": null,
+        "raw_message": "Range check relying on pointer overflow."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0014",
+      "priority_score": 2.9
+    },
+    {
+      "local_id": "CODEQL-0029",
+      "origin": "codeql",
+      "title": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 4.",
+      "cwe": "CWE-252",
+      "category": "cpp/missing-check-scanf",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/io/io_http.c",
+        "line": 184,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/io/io_http.c",
+        "line": 190,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/io/io_http.c:184",
+        "containers/io/io_http.c:190"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/io/io_http.c",
+          "line": 184,
+          "excerpt": "if (sscanf(status_line, \"HTTP/%u.%u %u\", &major_version, &minor_version, &status_code) != 3)"
+        },
+        {
+          "file": "containers/io/io_http.c",
+          "line": 190,
+          "excerpt": "if (major_version != HTTP_MAJOR_VERSION || minor_version != HTTP_MINOR_VERSION)"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-039"
+      ],
+      "codeql": {
+        "rule_id": "cpp/missing-check-scanf",
+        "precision": "medium",
+        "security_severity": "7.5",
+        "help_uri": null,
+        "raw_message": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 4."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0015",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0030",
+      "origin": "codeql",
+      "title": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 4.",
+      "cwe": "CWE-252",
+      "category": "cpp/missing-check-scanf",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/io/io_http.c",
+        "line": 184,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/io/io_http.c",
+        "line": 192,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/io/io_http.c:184",
+        "containers/io/io_http.c:192"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/io/io_http.c",
+          "line": 184,
+          "excerpt": "if (sscanf(status_line, \"HTTP/%u.%u %u\", &major_version, &minor_version, &status_code) != 3)"
+        },
+        {
+          "file": "containers/io/io_http.c",
+          "line": 192,
+          "excerpt": "LOG_ERROR(NULL, \"HTTP: Unexpected response HTTP version: %u.%u\", major_version, minor_version);"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-039"
+      ],
+      "codeql": {
+        "rule_id": "cpp/missing-check-scanf",
+        "precision": "medium",
+        "security_severity": "7.5",
+        "help_uri": null,
+        "raw_message": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 4."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0016",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0031",
+      "origin": "codeql",
+      "title": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 5.",
+      "cwe": "CWE-252",
+      "category": "cpp/missing-check-scanf",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/io/io_http.c",
+        "line": 184,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/io/io_http.c",
+        "line": 196,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/io/io_http.c:184",
+        "containers/io/io_http.c:196"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/io/io_http.c",
+          "line": 184,
+          "excerpt": "if (sscanf(status_line, \"HTTP/%u.%u %u\", &major_version, &minor_version, &status_code) != 3)"
+        },
+        {
+          "file": "containers/io/io_http.c",
+          "line": 196,
+          "excerpt": "if (status_code != HTTP_STATUS_OK && status_code != HTTP_STATUS_PARTIAL_CONTENT)"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-039"
+      ],
+      "codeql": {
+        "rule_id": "cpp/missing-check-scanf",
+        "precision": "medium",
+        "security_severity": "7.5",
+        "help_uri": null,
+        "raw_message": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 5."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0017",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0032",
+      "origin": "codeql",
+      "title": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 3.",
+      "cwe": "CWE-252",
+      "category": "cpp/missing-check-scanf",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/raw/raw_video_reader.c",
+        "line": 194,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/raw/raw_video_reader.c",
+        "line": 195,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/raw/raw_video_reader.c:194",
+        "containers/raw/raw_video_reader.c:195"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/raw/raw_video_reader.c",
+          "line": 194,
+          "excerpt": "if (module->non_standard && sscanf(module->option, \"S%i\", &value1) == 1)"
+        },
+        {
+          "file": "containers/raw/raw_video_reader.c",
+          "line": 195,
+          "excerpt": "module->block_size = value1;"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-063"
+      ],
+      "codeql": {
+        "rule_id": "cpp/missing-check-scanf",
+        "precision": "medium",
+        "security_severity": "7.5",
+        "help_uri": null,
+        "raw_message": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 3."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0018",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0033",
+      "origin": "codeql",
+      "title": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 3.",
+      "cwe": "CWE-252",
+      "category": "cpp/missing-check-scanf",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/raw/raw_video_reader.c",
+        "line": 132,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/raw/raw_video_reader.c",
+        "line": 133,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/raw/raw_video_reader.c:132",
+        "containers/raw/raw_video_reader.c:133"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/raw/raw_video_reader.c",
+          "line": 132,
+          "excerpt": "if (sscanf(module->option, \"W%i\", &value1) == 1)"
+        },
+        {
+          "file": "containers/raw/raw_video_reader.c",
+          "line": 133,
+          "excerpt": "ctx->tracks[0]->format->type->video.width = value1;"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-063"
+      ],
+      "codeql": {
+        "rule_id": "cpp/missing-check-scanf",
+        "precision": "medium",
+        "security_severity": "7.5",
+        "help_uri": null,
+        "raw_message": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 3."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0019",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0034",
+      "origin": "codeql",
+      "title": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 4.",
+      "cwe": "CWE-252",
+      "category": "cpp/missing-check-scanf",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/raw/raw_video_reader.c",
+        "line": 138,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/raw/raw_video_reader.c",
+        "line": 141,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/raw/raw_video_reader.c:138",
+        "containers/raw/raw_video_reader.c:141"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/raw/raw_video_reader.c",
+          "line": 138,
+          "excerpt": "else if (sscanf(module->option, \"F%i:%i\", &value1, &value2) == 2)"
+        },
+        {
+          "file": "containers/raw/raw_video_reader.c",
+          "line": 141,
+          "excerpt": "ctx->tracks[0]->format->type->video.frame_rate_den = value2;"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-063"
+      ],
+      "codeql": {
+        "rule_id": "cpp/missing-check-scanf",
+        "precision": "medium",
+        "security_severity": "7.5",
+        "help_uri": null,
+        "raw_message": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 4."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0020",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0035",
+      "origin": "codeql",
+      "title": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 4.",
+      "cwe": "CWE-252",
+      "category": "cpp/missing-check-scanf",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/rtsp/rtsp_reader.c",
+        "line": 386,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/rtsp/rtsp_reader.c",
+        "line": 392,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/rtsp/rtsp_reader.c:386",
+        "containers/rtsp/rtsp_reader.c:392"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/rtsp/rtsp_reader.c",
+          "line": 386,
+          "excerpt": "if (sscanf(status_line, \"RTSP/%u.%u %u\", &major_version, &minor_version, &status_code) != 3)"
+        },
+        {
+          "file": "containers/rtsp/rtsp_reader.c",
+          "line": 392,
+          "excerpt": "if (major_version != RTSP_MAJOR_VERSION || minor_version != RTSP_MINOR_VERSION)"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-516"
+      ],
+      "codeql": {
+        "rule_id": "cpp/missing-check-scanf",
+        "precision": "medium",
+        "security_severity": "7.5",
+        "help_uri": null,
+        "raw_message": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 4."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0021",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0036",
+      "origin": "codeql",
+      "title": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 4.",
+      "cwe": "CWE-252",
+      "category": "cpp/missing-check-scanf",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/rtsp/rtsp_reader.c",
+        "line": 386,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/rtsp/rtsp_reader.c",
+        "line": 394,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/rtsp/rtsp_reader.c:386",
+        "containers/rtsp/rtsp_reader.c:394"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/rtsp/rtsp_reader.c",
+          "line": 386,
+          "excerpt": "if (sscanf(status_line, \"RTSP/%u.%u %u\", &major_version, &minor_version, &status_code) != 3)"
+        },
+        {
+          "file": "containers/rtsp/rtsp_reader.c",
+          "line": 394,
+          "excerpt": "LOG_ERROR(p_ctx, \"RTSP: Unexpected response RTSP version: %u.%u\", major_version, minor_version);"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-516"
+      ],
+      "codeql": {
+        "rule_id": "cpp/missing-check-scanf",
+        "precision": "medium",
+        "security_severity": "7.5",
+        "help_uri": null,
+        "raw_message": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 4."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0022",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0037",
+      "origin": "codeql",
+      "title": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 5.",
+      "cwe": "CWE-252",
+      "category": "cpp/missing-check-scanf",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/rtsp/rtsp_reader.c",
+        "line": 386,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/rtsp/rtsp_reader.c",
+        "line": 398,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/rtsp/rtsp_reader.c:386",
+        "containers/rtsp/rtsp_reader.c:398"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/rtsp/rtsp_reader.c",
+          "line": 386,
+          "excerpt": "if (sscanf(status_line, \"RTSP/%u.%u %u\", &major_version, &minor_version, &status_code) != 3)"
+        },
+        {
+          "file": "containers/rtsp/rtsp_reader.c",
+          "line": 398,
+          "excerpt": "if (status_code < RTSP_STATUS_OK || status_code >= RTSP_STATUS_MULTIPLE_CHOICES)"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-516"
+      ],
+      "codeql": {
+        "rule_id": "cpp/missing-check-scanf",
+        "precision": "medium",
+        "security_severity": "7.5",
+        "help_uri": null,
+        "raw_message": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 5."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0023",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0038",
+      "origin": "codeql",
+      "title": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 3.",
+      "cwe": "CWE-252",
+      "category": "cpp/missing-check-scanf",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/simple/simple_reader.c",
+        "line": 181,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/simple/simple_reader.c",
+        "line": 184,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/simple/simple_reader.c:181",
+        "containers/simple/simple_reader.c:184"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/simple/simple_reader.c",
+          "line": 181,
+          "excerpt": "(char *)&fourcc, &width, &height)) > 0)"
+        },
+        {
+          "file": "containers/simple/simple_reader.c",
+          "line": 184,
+          "excerpt": "track->format->codec = fourcc;"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-075"
+      ],
+      "codeql": {
+        "rule_id": "cpp/missing-check-scanf",
+        "precision": "medium",
+        "security_severity": "7.5",
+        "help_uri": null,
+        "raw_message": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 3."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0024",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0039",
+      "origin": "codeql",
+      "title": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 4.",
+      "cwe": "CWE-252",
+      "category": "cpp/missing-check-scanf",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/simple/simple_reader.c",
+        "line": 181,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/simple/simple_reader.c",
+        "line": 185,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/simple/simple_reader.c:181",
+        "containers/simple/simple_reader.c:185"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/simple/simple_reader.c",
+          "line": 181,
+          "excerpt": "(char *)&fourcc, &width, &height)) > 0)"
+        },
+        {
+          "file": "containers/simple/simple_reader.c",
+          "line": 185,
+          "excerpt": "if (matches > 1) track->format->type->video.width = width;"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-075"
+      ],
+      "codeql": {
+        "rule_id": "cpp/missing-check-scanf",
+        "precision": "medium",
+        "security_severity": "7.5",
+        "help_uri": null,
+        "raw_message": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 4."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0025",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0040",
+      "origin": "codeql",
+      "title": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 5.",
+      "cwe": "CWE-252",
+      "category": "cpp/missing-check-scanf",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/simple/simple_reader.c",
+        "line": 181,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/simple/simple_reader.c",
+        "line": 186,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/simple/simple_reader.c:181",
+        "containers/simple/simple_reader.c:186"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/simple/simple_reader.c",
+          "line": 181,
+          "excerpt": "(char *)&fourcc, &width, &height)) > 0)"
+        },
+        {
+          "file": "containers/simple/simple_reader.c",
+          "line": 186,
+          "excerpt": "if (matches > 2) track->format->type->video.height = height;"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-075"
+      ],
+      "codeql": {
+        "rule_id": "cpp/missing-check-scanf",
+        "precision": "medium",
+        "security_severity": "7.5",
+        "help_uri": null,
+        "raw_message": "This variable is read, but may not have been written. It should be guarded by a check that the [call to sscanf](1) returns at least 5."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0026",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0067",
+      "origin": "codeql",
+      "title": "Allocated memory (296 bytes) is not a multiple of the size of 'VC_CONTAINER_T' (96 bytes).",
+      "cwe": "CWE-122",
+      "category": "cpp/suspicious-allocation-size",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/core/containers.c",
+        "line": 151,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/core/containers.c",
+        "line": 151,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/core/containers.c:151"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/core/containers.c",
+          "line": 151,
+          "excerpt": "p_ctx = malloc( sizeof(*p_ctx) + sizeof(*p_ctx->priv));"
+        },
+        {
+          "file": "containers/core/containers.c",
+          "line": 151,
+          "excerpt": "p_ctx = malloc( sizeof(*p_ctx) + sizeof(*p_ctx->priv));"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-010"
+      ],
+      "codeql": {
+        "rule_id": "cpp/suspicious-allocation-size",
+        "precision": "medium",
+        "security_severity": "8.1",
+        "help_uri": null,
+        "raw_message": "Allocated memory (296 bytes) is not a multiple of the size of 'VC_CONTAINER_T' (96 bytes)."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0027",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0068",
+      "origin": "codeql",
+      "title": "Allocated memory (308 bytes) is not a multiple of the size of 'VC_CONTAINER_T' (96 bytes).",
+      "cwe": "CWE-122",
+      "category": "cpp/suspicious-allocation-size",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/core/containers.c",
+        "line": 63,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/core/containers.c",
+        "line": 63,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/core/containers.c:63"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/core/containers.c",
+          "line": 63,
+          "excerpt": "p_ctx = malloc( sizeof(*p_ctx) + sizeof(*p_ctx->priv) + sizeof(*p_ctx->drm));"
+        },
+        {
+          "file": "containers/core/containers.c",
+          "line": 63,
+          "excerpt": "p_ctx = malloc( sizeof(*p_ctx) + sizeof(*p_ctx->priv) + sizeof(*p_ctx->drm));"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-010"
+      ],
+      "codeql": {
+        "rule_id": "cpp/suspicious-allocation-size",
+        "precision": "medium",
+        "security_severity": "8.1",
+        "help_uri": null,
+        "raw_message": "Allocated memory (308 bytes) is not a multiple of the size of 'VC_CONTAINER_T' (96 bytes)."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0028",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0069",
+      "origin": "codeql",
+      "title": "Allocated memory (56 bytes) is not a multiple of the size of 'VC_CONTAINER_FILTER_T' (48 bytes).",
+      "cwe": "CWE-122",
+      "category": "cpp/suspicious-allocation-size",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/core/containers_filters.c",
+        "line": 110,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/core/containers_filters.c",
+        "line": 110,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/core/containers_filters.c:110"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/core/containers_filters.c",
+          "line": 110,
+          "excerpt": "p_ctx = malloc(sizeof(*p_ctx) + sizeof(*priv));"
+        },
+        {
+          "file": "containers/core/containers_filters.c",
+          "line": 110,
+          "excerpt": "p_ctx = malloc(sizeof(*p_ctx) + sizeof(*priv));"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-015"
+      ],
+      "codeql": {
+        "rule_id": "cpp/suspicious-allocation-size",
+        "precision": "medium",
+        "security_severity": "8.1",
+        "help_uri": null,
+        "raw_message": "Allocated memory (56 bytes) is not a multiple of the size of 'VC_CONTAINER_FILTER_T' (48 bytes)."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0029",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0070",
+      "origin": "codeql",
+      "title": "Allocated memory (232 bytes) is not a multiple of the size of 'VC_PACKETIZER_T' (40 bytes).",
+      "cwe": "CWE-122",
+      "category": "cpp/suspicious-allocation-size",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/core/packetizers.c",
+        "line": 79,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/core/packetizers.c",
+        "line": 79,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/core/packetizers.c:79"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/core/packetizers.c",
+          "line": 79,
+          "excerpt": "p_ctx = malloc( sizeof(*p_ctx) + sizeof(*p_ctx->priv));"
+        },
+        {
+          "file": "containers/core/packetizers.c",
+          "line": 79,
+          "excerpt": "p_ctx = malloc( sizeof(*p_ctx) + sizeof(*p_ctx->priv));"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-034"
+      ],
+      "codeql": {
+        "rule_id": "cpp/suspicious-allocation-size",
+        "precision": "medium",
+        "security_severity": "8.1",
+        "help_uri": null,
+        "raw_message": "Allocated memory (232 bytes) is not a multiple of the size of 'VC_PACKETIZER_T' (40 bytes)."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0030",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0071",
+      "origin": "codeql",
+      "title": "Allocated memory (38 bytes) is not a multiple of the size of 'QSYNTH_SEGMENT_T' (24 bytes).",
+      "cwe": "CWE-122",
+      "category": "cpp/suspicious-allocation-size",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/qsynth/qsynth_reader.c",
+        "line": 222,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/qsynth/qsynth_reader.c",
+        "line": 222,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/qsynth/qsynth_reader.c:222"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/qsynth/qsynth_reader.c",
+          "line": 222,
+          "excerpt": "if((*seg = malloc(sizeof(QSYNTH_SEGMENT_T) + HEADER_LENGTH)) == NULL)"
+        },
+        {
+          "file": "containers/qsynth/qsynth_reader.c",
+          "line": 222,
+          "excerpt": "if((*seg = malloc(sizeof(QSYNTH_SEGMENT_T) + HEADER_LENGTH)) == NULL)"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-061"
+      ],
+      "codeql": {
+        "rule_id": "cpp/suspicious-allocation-size",
+        "precision": "medium",
+        "security_severity": "8.1",
+        "help_uri": null,
+        "raw_message": "Allocated memory (38 bytes) is not a multiple of the size of 'QSYNTH_SEGMENT_T' (24 bytes)."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0031",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0072",
+      "origin": "codeql",
+      "title": "The variable [size](1) may not be initialized at this access.",
+      "cwe": "CWE-457",
+      "category": "cpp/uninitialized-local",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/simple/simple_reader.c",
+        "line": 369,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/simple/simple_reader.c",
+        "line": 369,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/simple/simple_reader.c:369"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/simple/simple_reader.c",
+          "line": 369,
+          "excerpt": "state->data_size = state->data_left = size;"
+        },
+        {
+          "file": "containers/simple/simple_reader.c",
+          "line": 369,
+          "excerpt": "state->data_size = state->data_left = size;"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-517"
+      ],
+      "codeql": {
+        "rule_id": "cpp/uninitialized-local",
+        "precision": "medium",
+        "security_severity": "7.8",
+        "help_uri": null,
+        "raw_message": "The variable [size](1) may not be initialized at this access."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0032",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0073",
+      "origin": "codeql",
+      "title": "The variable [flags](1) may not be initialized at this access.",
+      "cwe": "CWE-457",
+      "category": "cpp/uninitialized-local",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/simple/simple_reader.c",
+        "line": 371,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/simple/simple_reader.c",
+        "line": 371,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/simple/simple_reader.c:371"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/simple/simple_reader.c",
+          "line": 371,
+          "excerpt": "state->flags = simple_convert_packet_flags(ctx, track_num, flags);"
+        },
+        {
+          "file": "containers/simple/simple_reader.c",
+          "line": 371,
+          "excerpt": "state->flags = simple_convert_packet_flags(ctx, track_num, flags);"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-517"
+      ],
+      "codeql": {
+        "rule_id": "cpp/uninitialized-local",
+        "precision": "medium",
+        "security_severity": "7.8",
+        "help_uri": null,
+        "raw_message": "The variable [flags](1) may not be initialized at this access."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0033",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0074",
+      "origin": "codeql",
+      "title": "The variable [pts](1) may not be initialized at this access.",
+      "cwe": "CWE-457",
+      "category": "cpp/uninitialized-local",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "containers/simple/simple_reader.c",
+        "line": 372,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "containers/simple/simple_reader.c",
+        "line": 372,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "containers/simple/simple_reader.c:372"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "containers/simple/simple_reader.c",
+          "line": 372,
+          "excerpt": "state->pts = simple_convert_packet_pts(ctx, track_num, pts, flags);"
+        },
+        {
+          "file": "containers/simple/simple_reader.c",
+          "line": 372,
+          "excerpt": "state->pts = simple_convert_packet_pts(ctx, track_num, pts, flags);"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-517"
+      ],
+      "codeql": {
+        "rule_id": "cpp/uninitialized-local",
+        "precision": "medium",
+        "security_severity": "7.8",
+        "help_uri": null,
+        "raw_message": "The variable [pts](1) may not be initialized at this access."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0034",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0075",
+      "origin": "codeql",
+      "title": "This 'call to strcpy' with input from [string read by fread](1) may overflow the destination.",
+      "cwe": "CWE-120",
+      "category": "cpp/unbounded-write",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "helpers/dtoverlay/dtoverlay.c",
+        "line": 2469,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "helpers/dtoverlay/dtoverlay.c",
+        "line": 1402,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "helpers/dtoverlay/dtoverlay.c:2469",
+        "helpers/dtoverlay/dtoverlay.c:2481",
+        "helpers/dtoverlay/dtoverlay.c:2667",
+        "helpers/dtoverlay/dtoverlay.c:2699",
+        "helpers/dtoverlay/dtoverlay.c:2699",
+        "helpers/dtoverlay/dtoverlay.c:2700",
+        "helpers/dtoverlay/dtoverlay.c:2715",
+        "helpers/dtoverlay/dtoverlay.c:2667",
+        "helpers/dtoverlay/dtoverlay.c:2481",
+        "helpers/dtoverlay/dtoverlay.c:2481",
+        "helpers/dtoverlay/dtoverlay.c:2485",
+        "helpers/dtoverlay/dtoverlay.c:2502",
+        "helpers/dtoverlay/dtoverlay.c:2431",
+        "helpers/dtoverlay/dtoverlay.c:2516",
+        "helpers/dtoverlay/dtoverlay.c:2516",
+        "helpers/dtoverlay/dtoverlay.c:2512",
+        "host_applications/linux/apps/dtoverlay/dtoverlay_main.c:520",
+        "host_applications/linux/apps/dtoverlay/dtoverlay_main.c:520",
+        "host_applications/linux/apps/dtoverlay/dtoverlay_main.c:555",
+        "helpers/dtoverlay/dtoverlay.c:1129",
+        "helpers/dtoverlay/dtoverlay.c:1138",
+        "helpers/dtoverlay/dtoverlay.c:1354",
+        "helpers/dtoverlay/dtoverlay.c:1385",
+        "helpers/dtoverlay/dtoverlay.c:1385",
+        "opensrc/helpers/libfdt/fdt_ro.c:454",
+        "opensrc/helpers/libfdt/fdt_ro.c:465",
+        "opensrc/helpers/libfdt/fdt_ro.c:35",
+        "opensrc/helpers/libfdt/fdt_ro.c:72",
+        "opensrc/helpers/libfdt/fdt_ro.c:82",
+        "opensrc/helpers/libfdt/fdt_ro.c:35",
+        "opensrc/helpers/libfdt/fdt_ro.c:465",
+        "opensrc/helpers/libfdt/fdt_ro.c:465",
+        "opensrc/helpers/libfdt/fdt_ro.c:472",
+        "opensrc/helpers/libfdt/fdt_ro.c:455",
+        "helpers/dtoverlay/dtoverlay.c:1385",
+        "helpers/dtoverlay/dtoverlay.c:1402",
+        "helpers/dtoverlay/dtoverlay.c:2469",
+        "helpers/dtoverlay/dtoverlay.c:2481",
+        "helpers/dtoverlay/dtoverlay.c:2667",
+        "helpers/dtoverlay/dtoverlay.c:2690",
+        "opensrc/helpers/libfdt/libfdt.h:254",
+        "opensrc/helpers/libfdt/libfdt.h:254",
+        "helpers/dtoverlay/dtoverlay.c:2690",
+        "helpers/dtoverlay/dtoverlay.c:2699",
+        "helpers/dtoverlay/dtoverlay.c:2699",
+        "helpers/dtoverlay/dtoverlay.c:2700",
+        "helpers/dtoverlay/dtoverlay.c:2711",
+        "helpers/dtoverlay/dtoverlay.c:2715",
+        "helpers/dtoverlay/dtoverlay.c:2667",
+        "helpers/dtoverlay/dtoverlay.c:2481",
+        "helpers/dtoverlay/dtoverlay.c:2481",
+        "helpers/dtoverlay/dtoverlay.c:2485",
+        "helpers/dtoverlay/dtoverlay.c:2490",
+        "helpers/dtoverlay/dtoverlay.c:2491",
+        "helpers/dtoverlay/dtoverlay.c:2497",
+        "helpers/dtoverlay/dtoverlay.c:2502",
+        "helpers/dtoverlay/dtoverlay.c:2431",
+        "helpers/dtoverlay/dtoverlay.c:2516",
+        "helpers/dtoverlay/dtoverlay.c:2516",
+        "helpers/dtoverlay/dtoverlay.c:2512",
+        "host_applications/linux/apps/dtoverlay/dtoverlay_main.c:520",
+        "host_applications/linux/apps/dtoverlay/dtoverlay_main.c:520",
+        "host_applications/linux/apps/dtoverlay/dtoverlay_main.c:537",
+        "host_applications/linux/apps/dtoverlay/dtoverlay_main.c:413",
+        "host_applications/linux/apps/dtoverlay/dtoverlay_main.c:413",
+        "host_applications/linux/apps/dtoverlay/dtoverlay_main.c:537",
+        "host_applications/linux/apps/dtoverlay/dtoverlay_main.c:555",
+        "helpers/dtoverlay/dtoverlay.c:1129",
+        "helpers/dtoverlay/dtoverlay.c:1138",
+        "helpers/dtoverlay/dtoverlay.c:1354",
+        "helpers/dtoverlay/dtoverlay.c:1367",
+        "helpers/dtoverlay/dtoverlay.c:216",
+        "helpers/dtoverlay/dtoverlay.c:216",
+        "helpers/dtoverlay/dtoverlay.c:1367",
+        "helpers/dtoverlay/dtoverlay.c:1385",
+        "helpers/dtoverlay/dtoverlay.c:1385",
+        "helpers/dtoverlay/dtoverlay.c:1385",
+        "opensrc/helpers/libfdt/fdt_ro.c:454",
+        "opensrc/helpers/libfdt/fdt_ro.c:465",
+        "opensrc/helpers/libfdt/fdt_ro.c:35",
+        "opensrc/helpers/libfdt/fdt_ro.c:72",
+        "opensrc/helpers/libfdt/fdt_ro.c:82",
+        "opensrc/helpers/libfdt/fdt_ro.c:35",
+        "opensrc/helpers/libfdt/fdt_ro.c:465",
+        "opensrc/helpers/libfdt/fdt_ro.c:465",
+        "opensrc/helpers/libfdt/fdt_ro.c:472",
+        "opensrc/helpers/libfdt/fdt_ro.c:455",
+        "helpers/dtoverlay/dtoverlay.c:1385",
+        "helpers/dtoverlay/dtoverlay.c:1402",
+        "helpers/dtoverlay/dtoverlay.c:2469",
+        "helpers/dtoverlay/dtoverlay.c:2481",
+        "helpers/dtoverlay/dtoverlay.c:2667",
+        "helpers/dtoverlay/dtoverlay.c:2699",
+        "helpers/dtoverlay/dtoverlay.c:2699",
+        "helpers/dtoverlay/dtoverlay.c:2700",
+        "helpers/dtoverlay/dtoverlay.c:2715",
+        "helpers/dtoverlay/dtoverlay.c:2667",
+        "helpers/dtoverlay/dtoverlay.c:2481",
+        "helpers/dtoverlay/dtoverlay.c:2481",
+        "helpers/dtoverlay/dtoverlay.c:2485",
+        "helpers/dtoverlay/dtoverlay.c:2502",
+        "helpers/dtoverlay/dtoverlay.c:2431",
+        "helpers/dtoverlay/dtoverlay.c:2516",
+        "helpers/dtoverlay/dtoverlay.c:2516",
+        "helpers/dtoverlay/dtoverlay.c:2512",
+        "host_applications/linux/apps/dtoverlay/dtoverlay_main.c:520",
+        "host_applications/linux/apps/dtoverlay/dtoverlay_main.c:520",
+        "host_applications/linux/apps/dtoverlay/dtoverlay_main.c:548",
+        "host_applications/linux/apps/dtoverlay/dtoverlay_main.c:413",
+        "host_applications/linux/apps/dtoverlay/dtoverlay_main.c:436",
+        "helpers/dtoverlay/dtoverlay.c:1446",
+        "helpers/dtoverlay/dtoverlay.c:1446",
+        "host_applications/linux/apps/dtoverlay/dtoverlay_main.c:436",
+        "host_applications/linux/apps/dtoverlay/dtoverlay_main.c:413",
+        "host_applications/linux/apps/dtoverlay/dtoverlay_main.c:548",
+        "host_applications/linux/apps/dtoverlay/dtoverlay_main.c:555",
+        "helpers/dtoverlay/dtoverlay.c:1129",
+        "helpers/dtoverlay/dtoverlay.c:1138",
+        "helpers/dtoverlay/dtoverlay.c:1354",
+        "helpers/dtoverlay/dtoverlay.c:1385",
+        "helpers/dtoverlay/dtoverlay.c:1385",
+        "opensrc/helpers/libfdt/fdt_ro.c:454",
+        "opensrc/helpers/libfdt/fdt_ro.c:465",
+        "opensrc/helpers/libfdt/fdt_ro.c:35",
+        "opensrc/helpers/libfdt/fdt_ro.c:72",
+        "opensrc/helpers/libfdt/fdt_ro.c:82",
+        "opensrc/helpers/libfdt/fdt_ro.c:35",
+        "opensrc/helpers/libfdt/fdt_ro.c:465",
+        "opensrc/helpers/libfdt/fdt_ro.c:465",
+        "opensrc/helpers/libfdt/fdt_ro.c:472",
+        "opensrc/helpers/libfdt/fdt_ro.c:455",
+        "helpers/dtoverlay/dtoverlay.c:1385",
+        "helpers/dtoverlay/dtoverlay.c:1402"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2469,
+          "excerpt": "bytes_read = fread(fdt, 1, len, fp);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2481,
+          "excerpt": "dtb = dtoverlay_import_fdt(fdt, max_size);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2667,
+          "excerpt": "DTBLOB_T *dtoverlay_import_fdt(void *fdt, int buf_size)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2699,
+          "excerpt": "dtb->fdt = fdt;"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2699,
+          "excerpt": "dtb->fdt = fdt;"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2700,
+          "excerpt": "dtb->max_phandle = 0; // Not a valid phandle"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2715,
+          "excerpt": "return dtb;"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2667,
+          "excerpt": "DTBLOB_T *dtoverlay_import_fdt(void *fdt, int buf_size)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2481,
+          "excerpt": "dtb = dtoverlay_import_fdt(fdt, max_size);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2481,
+          "excerpt": "dtb = dtoverlay_import_fdt(fdt, max_size);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2485,
+          "excerpt": "dtb->fdt_is_malloced = 1;"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2502,
+          "excerpt": "return dtb;"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2431,
+          "excerpt": "DTBLOB_T *dtoverlay_load_dtb_from_fp(FILE *fp, int max_size)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2516,
+          "excerpt": "return dtoverlay_load_dtb_from_fp(fp, max_size);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2516,
+          "excerpt": "return dtoverlay_load_dtb_from_fp(fp, max_size);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2512,
+          "excerpt": "DTBLOB_T *dtoverlay_load_dtb(const char *filename, int max_size)"
+        },
+        {
+          "file": "host_applications/linux/apps/dtoverlay/dtoverlay_main.c",
+          "line": 520,
+          "excerpt": "overlay_dtb = dtoverlay_load_dtb(overlay_file, DTOVERLAY_PADDING(4096));"
+        },
+        {
+          "file": "host_applications/linux/apps/dtoverlay/dtoverlay_main.c",
+          "line": 520,
+          "excerpt": "overlay_dtb = dtoverlay_load_dtb(overlay_file, DTOVERLAY_PADDING(4096));"
+        },
+        {
+          "file": "host_applications/linux/apps/dtoverlay/dtoverlay_main.c",
+          "line": 555,
+          "excerpt": "err = dtoverlay_merge_overlay(NULL, overlay_dtb);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1129,
+          "excerpt": "int dtoverlay_merge_overlay(DTBLOB_T *base_dtb, DTBLOB_T *overlay_dtb)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1138,
+          "excerpt": "dtoverlay_filter_symbols(overlay_dtb);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1354,
+          "excerpt": "int dtoverlay_filter_symbols(DTBLOB_T *dtb)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1385,
+          "excerpt": "fdt_getprop_by_offset(dtb->fdt, prop_off, &name, NULL);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1385,
+          "excerpt": "fdt_getprop_by_offset(dtb->fdt, prop_off, &name, NULL);"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 454,
+          "excerpt": "const void *fdt_getprop_by_offset(const void *fdt, int offset,"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 465,
+          "excerpt": "name = fdt_get_string(fdt, fdt32_ld(&prop->nameoff),"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 35,
+          "excerpt": "const char *fdt_get_string(const void *fdt, int stroffset, int *lenp)"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 72,
+          "excerpt": "s = (const char *)fdt + absoffset;"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 82,
+          "excerpt": "return s;"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 35,
+          "excerpt": "const char *fdt_get_string(const void *fdt, int stroffset, int *lenp)"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 465,
+          "excerpt": "name = fdt_get_string(fdt, fdt32_ld(&prop->nameoff),"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 465,
+          "excerpt": "name = fdt_get_string(fdt, fdt32_ld(&prop->nameoff),"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 472,
+          "excerpt": "*namep = name;"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 455,
+          "excerpt": "const char **namep, int *lenp)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1385,
+          "excerpt": "fdt_getprop_by_offset(dtb->fdt, prop_off, &name, NULL);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1402,
+          "excerpt": "strcpy(new_str->str, name);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2469,
+          "excerpt": "bytes_read = fread(fdt, 1, len, fp);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2481,
+          "excerpt": "dtb = dtoverlay_import_fdt(fdt, max_size);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2667,
+          "excerpt": "DTBLOB_T *dtoverlay_import_fdt(void *fdt, int buf_size)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2690,
+          "excerpt": "fdt_set_totalsize(fdt, buf_size);"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/libfdt.h",
+          "line": 254,
+          "excerpt": "fdt_set_hdr_(totalsize);"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/libfdt.h",
+          "line": 254,
+          "excerpt": "fdt_set_hdr_(totalsize);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2690,
+          "excerpt": "fdt_set_totalsize(fdt, buf_size);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2699,
+          "excerpt": "dtb->fdt = fdt;"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2699,
+          "excerpt": "dtb->fdt = fdt;"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2700,
+          "excerpt": "dtb->max_phandle = 0; // Not a valid phandle"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2711,
+          "excerpt": "dtb->max_phandle = phandle;"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2715,
+          "excerpt": "return dtb;"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2667,
+          "excerpt": "DTBLOB_T *dtoverlay_import_fdt(void *fdt, int buf_size)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2481,
+          "excerpt": "dtb = dtoverlay_import_fdt(fdt, max_size);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2481,
+          "excerpt": "dtb = dtoverlay_import_fdt(fdt, max_size);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2485,
+          "excerpt": "dtb->fdt_is_malloced = 1;"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2490,
+          "excerpt": "dtb->trailer_len = len - dtb_len;"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2491,
+          "excerpt": "dtb->trailer = malloc(dtb->trailer_len);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2497,
+          "excerpt": "dtb->trailer_is_malloced = 1;"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2502,
+          "excerpt": "return dtb;"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2431,
+          "excerpt": "DTBLOB_T *dtoverlay_load_dtb_from_fp(FILE *fp, int max_size)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2516,
+          "excerpt": "return dtoverlay_load_dtb_from_fp(fp, max_size);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2516,
+          "excerpt": "return dtoverlay_load_dtb_from_fp(fp, max_size);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2512,
+          "excerpt": "DTBLOB_T *dtoverlay_load_dtb(const char *filename, int max_size)"
+        },
+        {
+          "file": "host_applications/linux/apps/dtoverlay/dtoverlay_main.c",
+          "line": 520,
+          "excerpt": "overlay_dtb = dtoverlay_load_dtb(overlay_file, DTOVERLAY_PADDING(4096));"
+        },
+        {
+          "file": "host_applications/linux/apps/dtoverlay/dtoverlay_main.c",
+          "line": 520,
+          "excerpt": "overlay_dtb = dtoverlay_load_dtb(overlay_file, DTOVERLAY_PADDING(4096));"
+        },
+        {
+          "file": "host_applications/linux/apps/dtoverlay/dtoverlay_main.c",
+          "line": 537,
+          "excerpt": "err = apply_parameter(overlay_dtb, override, is_dtparam,"
+        },
+        {
+          "file": "host_applications/linux/apps/dtoverlay/dtoverlay_main.c",
+          "line": 413,
+          "excerpt": "static int apply_parameter(DTBLOB_T *overlay_dtb, const char *arg, int is_dtparam,"
+        },
+        {
+          "file": "host_applications/linux/apps/dtoverlay/dtoverlay_main.c",
+          "line": 413,
+          "excerpt": "static int apply_parameter(DTBLOB_T *overlay_dtb, const char *arg, int is_dtparam,"
+        },
+        {
+          "file": "host_applications/linux/apps/dtoverlay/dtoverlay_main.c",
+          "line": 537,
+          "excerpt": "err = apply_parameter(overlay_dtb, override, is_dtparam,"
+        },
+        {
+          "file": "host_applications/linux/apps/dtoverlay/dtoverlay_main.c",
+          "line": 555,
+          "excerpt": "err = dtoverlay_merge_overlay(NULL, overlay_dtb);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1129,
+          "excerpt": "int dtoverlay_merge_overlay(DTBLOB_T *base_dtb, DTBLOB_T *overlay_dtb)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1138,
+          "excerpt": "dtoverlay_filter_symbols(overlay_dtb);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1354,
+          "excerpt": "int dtoverlay_filter_symbols(DTBLOB_T *dtb)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1367,
+          "excerpt": "symbols_off = dtoverlay_find_node(dtb, \"/__symbols__\", 0);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 216,
+          "excerpt": "int dtoverlay_find_node(DTBLOB_T *dtb, const char *node_path, int path_len)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 216,
+          "excerpt": "int dtoverlay_find_node(DTBLOB_T *dtb, const char *node_path, int path_len)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1367,
+          "excerpt": "symbols_off = dtoverlay_find_node(dtb, \"/__symbols__\", 0);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1385,
+          "excerpt": "fdt_getprop_by_offset(dtb->fdt, prop_off, &name, NULL);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1385,
+          "excerpt": "fdt_getprop_by_offset(dtb->fdt, prop_off, &name, NULL);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1385,
+          "excerpt": "fdt_getprop_by_offset(dtb->fdt, prop_off, &name, NULL);"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 454,
+          "excerpt": "const void *fdt_getprop_by_offset(const void *fdt, int offset,"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 465,
+          "excerpt": "name = fdt_get_string(fdt, fdt32_ld(&prop->nameoff),"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 35,
+          "excerpt": "const char *fdt_get_string(const void *fdt, int stroffset, int *lenp)"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 72,
+          "excerpt": "s = (const char *)fdt + absoffset;"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 82,
+          "excerpt": "return s;"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 35,
+          "excerpt": "const char *fdt_get_string(const void *fdt, int stroffset, int *lenp)"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 465,
+          "excerpt": "name = fdt_get_string(fdt, fdt32_ld(&prop->nameoff),"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 465,
+          "excerpt": "name = fdt_get_string(fdt, fdt32_ld(&prop->nameoff),"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 472,
+          "excerpt": "*namep = name;"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 455,
+          "excerpt": "const char **namep, int *lenp)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1385,
+          "excerpt": "fdt_getprop_by_offset(dtb->fdt, prop_off, &name, NULL);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1402,
+          "excerpt": "strcpy(new_str->str, name);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2469,
+          "excerpt": "bytes_read = fread(fdt, 1, len, fp);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2481,
+          "excerpt": "dtb = dtoverlay_import_fdt(fdt, max_size);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2667,
+          "excerpt": "DTBLOB_T *dtoverlay_import_fdt(void *fdt, int buf_size)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2699,
+          "excerpt": "dtb->fdt = fdt;"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2699,
+          "excerpt": "dtb->fdt = fdt;"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2700,
+          "excerpt": "dtb->max_phandle = 0; // Not a valid phandle"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2715,
+          "excerpt": "return dtb;"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2667,
+          "excerpt": "DTBLOB_T *dtoverlay_import_fdt(void *fdt, int buf_size)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2481,
+          "excerpt": "dtb = dtoverlay_import_fdt(fdt, max_size);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2481,
+          "excerpt": "dtb = dtoverlay_import_fdt(fdt, max_size);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2485,
+          "excerpt": "dtb->fdt_is_malloced = 1;"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2502,
+          "excerpt": "return dtb;"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2431,
+          "excerpt": "DTBLOB_T *dtoverlay_load_dtb_from_fp(FILE *fp, int max_size)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2516,
+          "excerpt": "return dtoverlay_load_dtb_from_fp(fp, max_size);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2516,
+          "excerpt": "return dtoverlay_load_dtb_from_fp(fp, max_size);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 2512,
+          "excerpt": "DTBLOB_T *dtoverlay_load_dtb(const char *filename, int max_size)"
+        },
+        {
+          "file": "host_applications/linux/apps/dtoverlay/dtoverlay_main.c",
+          "line": 520,
+          "excerpt": "overlay_dtb = dtoverlay_load_dtb(overlay_file, DTOVERLAY_PADDING(4096));"
+        },
+        {
+          "file": "host_applications/linux/apps/dtoverlay/dtoverlay_main.c",
+          "line": 520,
+          "excerpt": "overlay_dtb = dtoverlay_load_dtb(overlay_file, DTOVERLAY_PADDING(4096));"
+        },
+        {
+          "file": "host_applications/linux/apps/dtoverlay/dtoverlay_main.c",
+          "line": 548,
+          "excerpt": "err = apply_parameter(overlay_dtb, argv[i], is_dtparam,"
+        },
+        {
+          "file": "host_applications/linux/apps/dtoverlay/dtoverlay_main.c",
+          "line": 413,
+          "excerpt": "static int apply_parameter(DTBLOB_T *overlay_dtb, const char *arg, int is_dtparam,"
+        },
+        {
+          "file": "host_applications/linux/apps/dtoverlay/dtoverlay_main.c",
+          "line": 436,
+          "excerpt": "override = dtoverlay_find_override(overlay_dtb, param, &override_len);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1446,
+          "excerpt": "const char *dtoverlay_find_override(DTBLOB_T *dtb, const char *override_name,"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1446,
+          "excerpt": "const char *dtoverlay_find_override(DTBLOB_T *dtb, const char *override_name,"
+        },
+        {
+          "file": "host_applications/linux/apps/dtoverlay/dtoverlay_main.c",
+          "line": 436,
+          "excerpt": "override = dtoverlay_find_override(overlay_dtb, param, &override_len);"
+        },
+        {
+          "file": "host_applications/linux/apps/dtoverlay/dtoverlay_main.c",
+          "line": 413,
+          "excerpt": "static int apply_parameter(DTBLOB_T *overlay_dtb, const char *arg, int is_dtparam,"
+        },
+        {
+          "file": "host_applications/linux/apps/dtoverlay/dtoverlay_main.c",
+          "line": 548,
+          "excerpt": "err = apply_parameter(overlay_dtb, argv[i], is_dtparam,"
+        },
+        {
+          "file": "host_applications/linux/apps/dtoverlay/dtoverlay_main.c",
+          "line": 555,
+          "excerpt": "err = dtoverlay_merge_overlay(NULL, overlay_dtb);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1129,
+          "excerpt": "int dtoverlay_merge_overlay(DTBLOB_T *base_dtb, DTBLOB_T *overlay_dtb)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1138,
+          "excerpt": "dtoverlay_filter_symbols(overlay_dtb);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1354,
+          "excerpt": "int dtoverlay_filter_symbols(DTBLOB_T *dtb)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1385,
+          "excerpt": "fdt_getprop_by_offset(dtb->fdt, prop_off, &name, NULL);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1385,
+          "excerpt": "fdt_getprop_by_offset(dtb->fdt, prop_off, &name, NULL);"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 454,
+          "excerpt": "const void *fdt_getprop_by_offset(const void *fdt, int offset,"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 465,
+          "excerpt": "name = fdt_get_string(fdt, fdt32_ld(&prop->nameoff),"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 35,
+          "excerpt": "const char *fdt_get_string(const void *fdt, int stroffset, int *lenp)"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 72,
+          "excerpt": "s = (const char *)fdt + absoffset;"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 82,
+          "excerpt": "return s;"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 35,
+          "excerpt": "const char *fdt_get_string(const void *fdt, int stroffset, int *lenp)"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 465,
+          "excerpt": "name = fdt_get_string(fdt, fdt32_ld(&prop->nameoff),"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 465,
+          "excerpt": "name = fdt_get_string(fdt, fdt32_ld(&prop->nameoff),"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 472,
+          "excerpt": "*namep = name;"
+        },
+        {
+          "file": "opensrc/helpers/libfdt/fdt_ro.c",
+          "line": 455,
+          "excerpt": "const char **namep, int *lenp)"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1385,
+          "excerpt": "fdt_getprop_by_offset(dtb->fdt, prop_off, &name, NULL);"
+        },
+        {
+          "file": "helpers/dtoverlay/dtoverlay.c",
+          "line": 1402,
+          "excerpt": "strcpy(new_str->str, name);"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-751",
+        "BATCH-860"
+      ],
+      "codeql": {
+        "rule_id": "cpp/unbounded-write",
+        "precision": "medium",
+        "security_severity": "9.3",
+        "help_uri": null,
+        "raw_message": "This 'call to strcpy' with input from [string read by fread](1) may overflow the destination."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0035",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0076",
+      "origin": "codeql",
+      "title": "This 'sscanf string argument' with input from [string read by fread](1) may overflow the destination.\nThis 'sscanf string argument' with input from [string read by fread](2) may overflow the destination.",
+      "cwe": "CWE-120",
+      "category": "cpp/unbounded-write",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+        "line": 222,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+        "line": 243,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:222",
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:234",
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:243",
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:222",
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:225",
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:229",
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:229",
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:234",
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:236",
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:243",
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:314",
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:234",
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:243",
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:314",
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:225",
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:229",
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:229",
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:234",
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:236",
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:243"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 222,
+          "excerpt": "valid = fread(line, 1, sizeof(line)-1, fp);"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 234,
+          "excerpt": "s = line;"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 243,
+          "excerpt": "if (sscanf(s, \"usemtl %s\", /*MAX_MATERIAL_NAME-1, */model->material[m->num_materials].name) == 1) {"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 222,
+          "excerpt": "valid = fread(line, 1, sizeof(line)-1, fp);"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 225,
+          "excerpt": "char *s, *end = line;"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 229,
+          "excerpt": "*end++ = 0;"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 229,
+          "excerpt": "*end++ = 0;"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 234,
+          "excerpt": "s = line;"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 236,
+          "excerpt": "if (s[strlen(s)-1] == 10) s[strlen(s)-1]=0;"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 243,
+          "excerpt": "if (sscanf(s, \"usemtl %s\", /*MAX_MATERIAL_NAME-1, */model->material[m->num_materials].name) == 1) {"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 314,
+          "excerpt": "valid += fread(line+valid, 1, sizeof(line)-1-valid, fp);"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 234,
+          "excerpt": "s = line;"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 243,
+          "excerpt": "if (sscanf(s, \"usemtl %s\", /*MAX_MATERIAL_NAME-1, */model->material[m->num_materials].name) == 1) {"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 314,
+          "excerpt": "valid += fread(line+valid, 1, sizeof(line)-1-valid, fp);"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 225,
+          "excerpt": "char *s, *end = line;"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 229,
+          "excerpt": "*end++ = 0;"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 229,
+          "excerpt": "*end++ = 0;"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 234,
+          "excerpt": "s = line;"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 236,
+          "excerpt": "if (s[strlen(s)-1] == 10) s[strlen(s)-1]=0;"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 243,
+          "excerpt": "if (sscanf(s, \"usemtl %s\", /*MAX_MATERIAL_NAME-1, */model->material[m->num_materials].name) == 1) {"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-120"
+      ],
+      "codeql": {
+        "rule_id": "cpp/unbounded-write",
+        "precision": "medium",
+        "security_severity": "9.3",
+        "help_uri": null,
+        "raw_message": "This 'sscanf string argument' with input from [string read by fread](1) may overflow the destination.\nThis 'sscanf string argument' with input from [string read by fread](2) may overflow the destination."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0036",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0077",
+      "origin": "codeql",
+      "title": "This 'sscanf string argument' with input from [string read by fread](1) may overflow the destination.\nThis 'sscanf string argument' with input from [string read by fread](2) may overflow the destination.",
+      "cwe": "CWE-120",
+      "category": "cpp/unbounded-write",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+        "line": 228,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+        "line": 249,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:228",
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:240",
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:249",
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:228",
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:231",
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:235",
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:235",
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:240",
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:242",
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:249",
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:320",
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:240",
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:249",
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:320",
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:231",
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:235",
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:235",
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:240",
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:242",
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:249"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 228,
+          "excerpt": "valid = fread(line, 1, sizeof(line)-1, fp);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 240,
+          "excerpt": "s = line;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 249,
+          "excerpt": "if (sscanf(s, \"usemtl %s\", /*MAX_MATERIAL_NAME-1, */model->material[m->num_materials].name) == 1) {"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 228,
+          "excerpt": "valid = fread(line, 1, sizeof(line)-1, fp);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 231,
+          "excerpt": "char *s, *end = line;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 235,
+          "excerpt": "*end++ = 0;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 235,
+          "excerpt": "*end++ = 0;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 240,
+          "excerpt": "s = line;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 242,
+          "excerpt": "if (s[strlen(s)-1] == 10) s[strlen(s)-1]=0;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 249,
+          "excerpt": "if (sscanf(s, \"usemtl %s\", /*MAX_MATERIAL_NAME-1, */model->material[m->num_materials].name) == 1) {"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 320,
+          "excerpt": "valid += fread(line+valid, 1, sizeof(line)-1-valid, fp);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 240,
+          "excerpt": "s = line;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 249,
+          "excerpt": "if (sscanf(s, \"usemtl %s\", /*MAX_MATERIAL_NAME-1, */model->material[m->num_materials].name) == 1) {"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 320,
+          "excerpt": "valid += fread(line+valid, 1, sizeof(line)-1-valid, fp);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 231,
+          "excerpt": "char *s, *end = line;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 235,
+          "excerpt": "*end++ = 0;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 235,
+          "excerpt": "*end++ = 0;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 240,
+          "excerpt": "s = line;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 242,
+          "excerpt": "if (s[strlen(s)-1] == 10) s[strlen(s)-1]=0;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 249,
+          "excerpt": "if (sscanf(s, \"usemtl %s\", /*MAX_MATERIAL_NAME-1, */model->material[m->num_materials].name) == 1) {"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-143"
+      ],
+      "codeql": {
+        "rule_id": "cpp/unbounded-write",
+        "precision": "medium",
+        "security_severity": "9.3",
+        "help_uri": null,
+        "raw_message": "This 'sscanf string argument' with input from [string read by fread](1) may overflow the destination.\nThis 'sscanf string argument' with input from [string read by fread](2) may overflow the destination."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0037",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0078",
+      "origin": "codeql",
+      "title": "This allocation size is derived from [user input (string read by fread)](1) and could allocate arbitrary amounts of memory.\nThis allocation size is derived from [user input (string read by fread)](2) and could allocate arbitrary amounts of memory.",
+      "cwe": "CWE-190",
+      "category": "cpp/uncontrolled-allocation-size",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/tga.c",
+        "line": 77,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/tga.c",
+        "line": 98,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/raspicam/tga.c:77",
+        "host_applications/linux/apps/raspicam/tga.c:77",
+        "host_applications/linux/apps/raspicam/tga.c:77",
+        "host_applications/linux/apps/raspicam/tga.c:68",
+        "host_applications/linux/apps/raspicam/tga.c:92",
+        "host_applications/linux/apps/raspicam/tga.c:96",
+        "host_applications/linux/apps/raspicam/tga.c:96",
+        "host_applications/linux/apps/raspicam/tga.c:96",
+        "host_applications/linux/apps/raspicam/tga.c:98",
+        "host_applications/linux/apps/raspicam/tga.c:77",
+        "host_applications/linux/apps/raspicam/tga.c:77",
+        "host_applications/linux/apps/raspicam/tga.c:77",
+        "host_applications/linux/apps/raspicam/tga.c:68",
+        "host_applications/linux/apps/raspicam/tga.c:92",
+        "host_applications/linux/apps/raspicam/tga.c:96",
+        "host_applications/linux/apps/raspicam/tga.c:96",
+        "host_applications/linux/apps/raspicam/tga.c:96",
+        "host_applications/linux/apps/raspicam/tga.c:98",
+        "host_applications/linux/apps/raspicam/tga.c:78",
+        "host_applications/linux/apps/raspicam/tga.c:78",
+        "host_applications/linux/apps/raspicam/tga.c:78",
+        "host_applications/linux/apps/raspicam/tga.c:68",
+        "host_applications/linux/apps/raspicam/tga.c:92",
+        "host_applications/linux/apps/raspicam/tga.c:97",
+        "host_applications/linux/apps/raspicam/tga.c:97",
+        "host_applications/linux/apps/raspicam/tga.c:96",
+        "host_applications/linux/apps/raspicam/tga.c:98",
+        "host_applications/linux/apps/raspicam/tga.c:78",
+        "host_applications/linux/apps/raspicam/tga.c:78",
+        "host_applications/linux/apps/raspicam/tga.c:78",
+        "host_applications/linux/apps/raspicam/tga.c:68",
+        "host_applications/linux/apps/raspicam/tga.c:92",
+        "host_applications/linux/apps/raspicam/tga.c:97",
+        "host_applications/linux/apps/raspicam/tga.c:97",
+        "host_applications/linux/apps/raspicam/tga.c:96",
+        "host_applications/linux/apps/raspicam/tga.c:98"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 77,
+          "excerpt": "TGA_READ(fp, header->image_info.width);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 77,
+          "excerpt": "TGA_READ(fp, header->image_info.width);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 77,
+          "excerpt": "TGA_READ(fp, header->image_info.width);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 68,
+          "excerpt": "static int read_header(FILE *fp, struct tga_header *header) {"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 92,
+          "excerpt": "if(read_header(fp, header) == 0) {"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 96,
+          "excerpt": "int buflen = header->image_info.width *"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 96,
+          "excerpt": "int buflen = header->image_info.width *"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 96,
+          "excerpt": "int buflen = header->image_info.width *"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 98,
+          "excerpt": "image = malloc(buflen);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 77,
+          "excerpt": "TGA_READ(fp, header->image_info.width);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 77,
+          "excerpt": "TGA_READ(fp, header->image_info.width);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 77,
+          "excerpt": "TGA_READ(fp, header->image_info.width);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 68,
+          "excerpt": "static int read_header(FILE *fp, struct tga_header *header) {"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 92,
+          "excerpt": "if(read_header(fp, header) == 0) {"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 96,
+          "excerpt": "int buflen = header->image_info.width *"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 96,
+          "excerpt": "int buflen = header->image_info.width *"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 96,
+          "excerpt": "int buflen = header->image_info.width *"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 98,
+          "excerpt": "image = malloc(buflen);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 78,
+          "excerpt": "TGA_READ(fp, header->image_info.height);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 78,
+          "excerpt": "TGA_READ(fp, header->image_info.height);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 78,
+          "excerpt": "TGA_READ(fp, header->image_info.height);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 68,
+          "excerpt": "static int read_header(FILE *fp, struct tga_header *header) {"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 92,
+          "excerpt": "if(read_header(fp, header) == 0) {"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 97,
+          "excerpt": "header->image_info.height * (header->image_info.bpp / 8);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 97,
+          "excerpt": "header->image_info.height * (header->image_info.bpp / 8);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 96,
+          "excerpt": "int buflen = header->image_info.width *"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 98,
+          "excerpt": "image = malloc(buflen);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 78,
+          "excerpt": "TGA_READ(fp, header->image_info.height);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 78,
+          "excerpt": "TGA_READ(fp, header->image_info.height);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 78,
+          "excerpt": "TGA_READ(fp, header->image_info.height);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 68,
+          "excerpt": "static int read_header(FILE *fp, struct tga_header *header) {"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 92,
+          "excerpt": "if(read_header(fp, header) == 0) {"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 97,
+          "excerpt": "header->image_info.height * (header->image_info.bpp / 8);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 97,
+          "excerpt": "header->image_info.height * (header->image_info.bpp / 8);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 96,
+          "excerpt": "int buflen = header->image_info.width *"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/tga.c",
+          "line": 98,
+          "excerpt": "image = malloc(buflen);"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-170"
+      ],
+      "codeql": {
+        "rule_id": "cpp/uncontrolled-allocation-size",
+        "precision": "medium",
+        "security_severity": "8.1",
+        "help_uri": null,
+        "raw_message": "This allocation size is derived from [user input (string read by fread)](1) and could allocate arbitrary amounts of memory.\nThis allocation size is derived from [user input (string read by fread)](2) and could allocate arbitrary amounts of memory."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0038",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0079",
+      "origin": "codeql",
+      "title": "This pointer might have type [unsigned int](1) (size 4), but this pointer arithmetic is done with type unsigned short * (size 2).",
+      "cwe": "CWE-468",
+      "category": "cpp/suspicious-pointer-scaling",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+        "line": 413,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+        "line": 413,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:413"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 413,
+          "excerpt": "deindex(temp, qv, qf+3*offset+0, 3, mat->numverts);"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 413,
+          "excerpt": "deindex(temp, qv, qf+3*offset+0, 3, mat->numverts);"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-531"
+      ],
+      "codeql": {
+        "rule_id": "cpp/suspicious-pointer-scaling",
+        "precision": "medium",
+        "security_severity": "8.8",
+        "help_uri": null,
+        "raw_message": "This pointer might have type [unsigned int](1) (size 4), but this pointer arithmetic is done with type unsigned short * (size 2)."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0039",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0080",
+      "origin": "codeql",
+      "title": "This pointer might have type [unsigned int](1) (size 4), but this pointer arithmetic is done with type unsigned short * (size 2).",
+      "cwe": "CWE-468",
+      "category": "cpp/suspicious-pointer-scaling",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+        "line": 416,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+        "line": 416,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:416"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 416,
+          "excerpt": "deindex(temp, qt, qf+3*offset+1, 2, mat->numverts);"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 416,
+          "excerpt": "deindex(temp, qt, qf+3*offset+1, 2, mat->numverts);"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-531"
+      ],
+      "codeql": {
+        "rule_id": "cpp/suspicious-pointer-scaling",
+        "precision": "medium",
+        "security_severity": "8.8",
+        "help_uri": null,
+        "raw_message": "This pointer might have type [unsigned int](1) (size 4), but this pointer arithmetic is done with type unsigned short * (size 2)."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0040",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0081",
+      "origin": "codeql",
+      "title": "This pointer might have type [unsigned int](1) (size 4), but this pointer arithmetic is done with type unsigned short * (size 2).",
+      "cwe": "CWE-468",
+      "category": "cpp/suspicious-pointer-scaling",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+        "line": 419,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+        "line": 419,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/hello_pi/hello_teapot/models.c:419"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 419,
+          "excerpt": "deindex(temp, qn, qf+3*offset+2, 3, mat->numverts);"
+        },
+        {
+          "file": "host_applications/linux/apps/hello_pi/hello_teapot/models.c",
+          "line": 419,
+          "excerpt": "deindex(temp, qn, qf+3*offset+2, 3, mat->numverts);"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-531"
+      ],
+      "codeql": {
+        "rule_id": "cpp/suspicious-pointer-scaling",
+        "precision": "medium",
+        "security_severity": "8.8",
+        "help_uri": null,
+        "raw_message": "This pointer might have type [unsigned int](1) (size 4), but this pointer arithmetic is done with type unsigned short * (size 2)."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0041",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0082",
+      "origin": "codeql",
+      "title": "This pointer might have type [unsigned int](1) (size 4), but this pointer arithmetic is done with type unsigned short * (size 2).",
+      "cwe": "CWE-468",
+      "category": "cpp/suspicious-pointer-scaling",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+        "line": 419,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+        "line": 419,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:419"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 419,
+          "excerpt": "deindex(temp, qv, qf+3*offset+0, 3, mat->numverts);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 419,
+          "excerpt": "deindex(temp, qv, qf+3*offset+0, 3, mat->numverts);"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-539"
+      ],
+      "codeql": {
+        "rule_id": "cpp/suspicious-pointer-scaling",
+        "precision": "medium",
+        "security_severity": "8.8",
+        "help_uri": null,
+        "raw_message": "This pointer might have type [unsigned int](1) (size 4), but this pointer arithmetic is done with type unsigned short * (size 2)."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0042",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0083",
+      "origin": "codeql",
+      "title": "This pointer might have type [unsigned int](1) (size 4), but this pointer arithmetic is done with type unsigned short * (size 2).",
+      "cwe": "CWE-468",
+      "category": "cpp/suspicious-pointer-scaling",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+        "line": 422,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+        "line": 422,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:422"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 422,
+          "excerpt": "deindex(temp, qt, qf+3*offset+1, 2, mat->numverts);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 422,
+          "excerpt": "deindex(temp, qt, qf+3*offset+1, 2, mat->numverts);"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-539"
+      ],
+      "codeql": {
+        "rule_id": "cpp/suspicious-pointer-scaling",
+        "precision": "medium",
+        "security_severity": "8.8",
+        "help_uri": null,
+        "raw_message": "This pointer might have type [unsigned int](1) (size 4), but this pointer arithmetic is done with type unsigned short * (size 2)."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0043",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0084",
+      "origin": "codeql",
+      "title": "This pointer might have type [unsigned int](1) (size 4), but this pointer arithmetic is done with type unsigned short * (size 2).",
+      "cwe": "CWE-468",
+      "category": "cpp/suspicious-pointer-scaling",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+        "line": 425,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+        "line": 425,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/raspicam/gl_scenes/models.c:425"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 425,
+          "excerpt": "deindex(temp, qn, qf+3*offset+2, 3, mat->numverts);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/gl_scenes/models.c",
+          "line": 425,
+          "excerpt": "deindex(temp, qn, qf+3*offset+2, 3, mat->numverts);"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-539"
+      ],
+      "codeql": {
+        "rule_id": "cpp/suspicious-pointer-scaling",
+        "precision": "medium",
+        "security_severity": "8.8",
+        "help_uri": null,
+        "raw_message": "This pointer might have type [unsigned int](1) (size 4), but this pointer arithmetic is done with type unsigned short * (size 2)."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0044",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0085",
+      "origin": "codeql",
+      "title": "This allocation cannot return null. [This check](1) is unnecessary.",
+      "cwe": "CWE-252",
+      "category": "cpp/incorrect-allocation-error-handling",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "interface/mmal/components/android_media_codec.cpp",
+        "line": 772,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "interface/mmal/components/android_media_codec.cpp",
+        "line": 772,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "interface/mmal/components/android_media_codec.cpp:772"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "interface/mmal/components/android_media_codec.cpp",
+          "line": 772,
+          "excerpt": "component->priv->module = module = new MMAL_COMPONENT_MODULE_T;"
+        },
+        {
+          "file": "interface/mmal/components/android_media_codec.cpp",
+          "line": 772,
+          "excerpt": "component->priv->module = module = new MMAL_COMPONENT_MODULE_T;"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-706"
+      ],
+      "codeql": {
+        "rule_id": "cpp/incorrect-allocation-error-handling",
+        "precision": "medium",
+        "security_severity": "7.5",
+        "help_uri": null,
+        "raw_message": "This allocation cannot return null. [This check](1) is unnecessary."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0045",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0086",
+      "origin": "codeql",
+      "title": "Call to 'localtime' is potentially dangerous.",
+      "cwe": "CWE-676",
+      "category": "cpp/potentially-dangerous-function",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/RaspiGPS.c",
+        "line": 205,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/RaspiGPS.c",
+        "line": 205,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/raspicam/RaspiGPS.c:205"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiGPS.c",
+          "line": 205,
+          "excerpt": "timeinfo = localtime(&rawtime);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiGPS.c",
+          "line": 205,
+          "excerpt": "timeinfo = localtime(&rawtime);"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-157"
+      ],
+      "codeql": {
+        "rule_id": "cpp/potentially-dangerous-function",
+        "precision": "medium",
+        "security_severity": "10.0",
+        "help_uri": null,
+        "raw_message": "Call to 'localtime' is potentially dangerous."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0046",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0087",
+      "origin": "codeql",
+      "title": "Call to 'localtime' is potentially dangerous.",
+      "cwe": "CWE-676",
+      "category": "cpp/potentially-dangerous-function",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+        "line": 1823,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+        "line": 1823,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/raspicam/RaspiStill.c:1823"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+          "line": 1823,
+          "excerpt": "timeinfo = localtime(&rawtime);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+          "line": 1823,
+          "excerpt": "timeinfo = localtime(&rawtime);"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-844"
+      ],
+      "codeql": {
+        "rule_id": "cpp/potentially-dangerous-function",
+        "precision": "medium",
+        "security_severity": "10.0",
+        "help_uri": null,
+        "raw_message": "Call to 'localtime' is potentially dangerous."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0047",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0088",
+      "origin": "codeql",
+      "title": "Call to 'localtime' is potentially dangerous.",
+      "cwe": "CWE-676",
+      "category": "cpp/potentially-dangerous-function",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+        "line": 1220,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+        "line": 1220,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/raspicam/RaspiStill.c:1220"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+          "line": 1220,
+          "excerpt": "timeinfo = localtime(&rawtime);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+          "line": 1220,
+          "excerpt": "timeinfo = localtime(&rawtime);"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-759"
+      ],
+      "codeql": {
+        "rule_id": "cpp/potentially-dangerous-function",
+        "precision": "medium",
+        "security_severity": "10.0",
+        "help_uri": null,
+        "raw_message": "Call to 'localtime' is potentially dangerous."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0048",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0089",
+      "origin": "codeql",
+      "title": "Call to 'localtime' is potentially dangerous.",
+      "cwe": "CWE-676",
+      "category": "cpp/potentially-dangerous-function",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+        "line": 1267,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+        "line": 1267,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/raspicam/RaspiStill.c:1267"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+          "line": 1267,
+          "excerpt": "timeinfo = localtime(&rawtime);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiStill.c",
+          "line": 1267,
+          "excerpt": "timeinfo = localtime(&rawtime);"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-759"
+      ],
+      "codeql": {
+        "rule_id": "cpp/potentially-dangerous-function",
+        "precision": "medium",
+        "security_severity": "10.0",
+        "help_uri": null,
+        "raw_message": "Call to 'localtime' is potentially dangerous."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0049",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0090",
+      "origin": "codeql",
+      "title": "Call to 'localtime' is potentially dangerous.",
+      "cwe": "CWE-676",
+      "category": "cpp/potentially-dangerous-function",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/RaspiVid.c",
+        "line": 997,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/RaspiVid.c",
+        "line": 997,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "host_applications/linux/apps/raspicam/RaspiVid.c:997"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiVid.c",
+          "line": 997,
+          "excerpt": "struct tm *tm = localtime(&t);"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiVid.c",
+          "line": 997,
+          "excerpt": "struct tm *tm = localtime(&t);"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-761"
+      ],
+      "codeql": {
+        "rule_id": "cpp/potentially-dangerous-function",
+        "precision": "medium",
+        "security_severity": "10.0",
+        "help_uri": null,
+        "raw_message": "Call to 'localtime' is potentially dangerous."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0050",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "CODEQL-0092",
+      "origin": "codeql",
+      "title": "A file may be created here with mode 0666, which would make it world-writable.",
+      "cwe": "CWE-732",
+      "category": "cpp/world-writable-file-creation",
+      "severity_score": 6.0,
+      "exploitability_score": 6.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "interface/vcos/pthreads/vcos_pthreads.c",
+        "line": 331,
+        "description": "CodeQL data-flow source or first result location"
+      },
+      "sink": {
+        "file": "interface/vcos/pthreads/vcos_pthreads.c",
+        "line": 331,
+        "description": "CodeQL sink or primary result location"
+      },
+      "path": [
+        "interface/vcos/pthreads/vcos_pthreads.c:331"
+      ],
+      "preconditions": [
+        "CodeQL result requires contextual validation"
+      ],
+      "evidence": [
+        {
+          "file": "interface/vcos/pthreads/vcos_pthreads.c",
+          "line": 331,
+          "excerpt": "log_fhandle = fopen(log_fname, \"w\");"
+        },
+        {
+          "file": "interface/vcos/pthreads/vcos_pthreads.c",
+          "line": 331,
+          "excerpt": "log_fhandle = fopen(log_fname, \"w\");"
+        }
+      ],
+      "counter_evidence_checked": [],
+      "missing_context": [],
+      "why_not_false_positive": "Pending independent LLM verification",
+      "detected_by": [
+        "codeql"
+      ],
+      "batch_ids": [
+        "BATCH-399"
+      ],
+      "codeql": {
+        "rule_id": "cpp/world-writable-file-creation",
+        "precision": "medium",
+        "security_severity": "7.8",
+        "help_uri": null,
+        "raw_message": "A file may be created here with mode 0666, which would make it world-writable."
+      },
+      "origins": [
+        "codeql"
+      ],
+      "candidate_id": "CAND-0051",
+      "priority_score": 2.5
+    },
+    {
+      "local_id": "PPG-0001",
+      "title": "raspipreview_parse_cmdline returns 0 consumed-parameters on failed numeric parse for recognized options, violating its own contract and breaking caller argv synchronization",
+      "cwe": "CWE-707",
+      "category": "parser_and_protocol_invariants",
+      "severity_score": 3.5,
+      "exploitability_score": 2.5,
+      "confidence_score": 0.5,
+      "source": {
+        "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+        "line": 270,
+        "description": "CommandOpacity branch: command_id is recognized (command matched cmdline_commands), so the option token itself was consumed, but 'used' is only advanced to 2 in the success path."
+      },
+      "sink": {
+        "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+        "line": 290,
+        "description": "return used; propagates a value of 0 to the caller even though the '-opacity'/'-dispnum' token was recognized and processed, contradicting the documented contract 'How many parameters were used, 0,1,2'."
+      },
+      "path": [
+        "argv[i] == \"-opacity\" or \"-dispnum\" passed as arg1",
+        "raspicli_get_command_id matches command_id (recognized, not -1)",
+        "sscanf(arg2, ...) fails to parse a numeric value from arg2",
+        "params->opacity/display_num set to a hardcoded default, but 'used' local var is never incremented from its initial value of 0",
+        "function returns 0 at line 290",
+        "caller (outside this batch) interprets 0 as 'command not recognized / no arguments consumed', per the documented return contract"
+      ],
+      "preconditions": [
+        "Program invoked with '-opacity' or '-dispnum' followed by a non-numeric or unparsable argument",
+        "Caller's cmdline loop relies on the documented return semantics (0 = command unrecognized, 1/2 = tokens consumed) to advance its argv index or to fall through to other *_parse_cmdline handlers"
+      ],
+      "evidence": [
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+          "line": 227,
+          "excerpt": "int raspipreview_parse_cmdline(RASPIPREVIEW_PARAMETERS *params, const char *arg1, const char *arg2)"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+          "line": 229,
+          "excerpt": "int command_id, used = 0, num_parameters;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+          "line": 270,
+          "excerpt": "case CommandOpacity: // Define preview window opacity\n      if (sscanf(arg2, \"%u\", &params->opacity) != 1)\n         params->opacity = 255;\n      else\n         used = 2;\n      break;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+          "line": 282,
+          "excerpt": "case CommandDisplayNum:\n      if (sscanf(arg2, \"%d\", &params->display_num) != 1)\n         params->display_num = -1;\n      else\n         used = 2;\n      break;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+          "line": 225,
+          "excerpt": "* @return How many parameters were used, 0,1,2"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+          "line": 263,
+          "excerpt": "case CommandFullScreen: // Want full screen preview mode (overrides display rect)\n      params->wantPreview = 1;\n      params->wantFullScreenPreview = 1;\n\n      used = 1;\n      break;"
+        },
+        {
+          "file": "host_applications/linux/apps/raspicam/RaspiPreview.c",
+          "line": 290,
+          "excerpt": "return used;"
+        }
+      ],
+      "counter_evidence_checked": [
+        "Verified CommandPreview (lines 242-261) always sets used=2 regardless of sscanf result, so this class of bug does not affect that branch (and is distinct from the already-flagged CODEQL-0001 unchecked-EOF issue on the same line).",
+        "Verified CommandFullScreen and CommandDisablePreview always set used=1 for recognized commands with no argument, confirming the codebase's intended invariant is 'recognized command => used >= 1'.",
+        "Confirmed num_parameters/arg2==NULL guard at line 237 only rejects missing arg2, not an arg2 that fails to parse numerically, so the failure path is reachable for a syntactically-present but invalid argument (e.g. '-opacity abc')."
+      ],
+      "missing_context": [
+        "The caller of raspipreview_parse_cmdline (e.g. the main argv-processing loop in RaspiStill.c/RaspiVid.c) is not in this batch, so the exact consequence of a spurious 0 return (infinite loop, silent misparse of '-opacity' as an unknown token, or fallthrough to another *_parse_cmdline handler that could reinterpret 'abc' as an unrelated option) cannot be confirmed from this file alone.",
+        "Definition of RASPIPREVIEW_PARAMETERS (opacity/display_num field types) is not in this batch."
+      ],
+      "why_not_false_positive": "The violated invariant (recognized command must report used>=1) is demonstrated within this file by contrasting the CommandOpacity/CommandDisplayNum failure paths against every other case in the same switch, all of which unconditionally set used>=1 once command_id is recognized. This is a self-contained contract violation in the parser's return-value protocol, independent of any specific caller, though its ultimate blast radius depends on caller logic not present in this batch.",
+      "detected_by": [
+        "parser_protocol_gap"
+      ],
+      "batch_ids": [
+        "BATCH-159"
+      ],
+      "origins": [
+        "llm_gap"
+      ],
+      "candidate_id": "CAND-0052",
+      "priority_score": 0.4
+    },
+    {
+      "local_id": "SAG-1",
+      "title": "AVIF_TRUSTCKTYPE trust flag inconsistently enforced when granting DATA_HAS_KEYFRAME_FLAG capability",
+      "cwe": "CWE-807",
+      "category": "authorization_and_trust_boundary_logic",
+      "severity_score": 4.5,
+      "exploitability_score": 3.0,
+      "confidence_score": 0.4,
+      "source": {
+        "file": "containers/avi/avi_reader.c",
+        "line": 1378,
+        "description": "dwFlags field read directly from the attacker-controlled 'avih' AVI header chunk; bit AVIF_TRUSTCKTYPE is later used to decide whether chunk-type-derived keyframe information can be trusted."
+      },
+      "sink": {
+        "file": "containers/avi/avi_reader.c",
+        "line": 1476,
+        "description": "VC_CONTAINER_CAPS_DATA_HAS_KEYFRAME_FLAG is granted unconditionally in the idx1 fallback branch, without checking flags & AVIF_TRUSTCKTYPE."
+      },
+      "path": [
+        "avi_reader_open reads dwFlags from the untrusted AVI header into `flags` (line 1378)",
+        "When a seekable stream has a per-track index, HAS_INDEX and DATA_HAS_KEYFRAME_FLAG are only both granted if `flags & AVIF_TRUSTCKTYPE` holds (lines 1457-1462)",
+        "When no per-track index exists but a global 'idx1' chunk is found, the same DATA_HAS_KEYFRAME_FLAG capability is granted unconditionally, bypassing the AVIF_TRUSTCKTYPE check entirely (lines 1469-1477)",
+        "Downstream consumers of VC_CONTAINER_CAPS_DATA_HAS_KEYFRAME_FLAG (outside this batch) will treat chunk-type-derived keyframe markers from the idx1 index as trustworthy even when the file itself declared chunk types untrustworthy"
+      ],
+      "preconditions": [
+        "Stream is seekable (STREAM_SEEKABLE true)",
+        "No per-track index_offset found on any track (forces the idx1 fallback branch)",
+        "An 'idx1' chunk is present and successfully located",
+        "dwFlags in the attacker-supplied AVI header does NOT set AVIF_TRUSTCKTYPE"
+      ],
+      "evidence": [
+        {
+          "file": "containers/avi/avi_reader.c",
+          "line": 1460,
+          "excerpt": "if (flags & AVIF_TRUSTCKTYPE)\n            p_ctx->capabilities |= VC_CONTAINER_CAPS_DATA_HAS_KEYFRAME_FLAG;"
+        },
+        {
+          "file": "containers/avi/avi_reader.c",
+          "line": 1475,
+          "excerpt": "p_ctx->capabilities |= VC_CONTAINER_CAPS_HAS_INDEX;\n            p_ctx->capabilities |= VC_CONTAINER_CAPS_DATA_HAS_KEYFRAME_FLAG;"
+        }
+      ],
+      "counter_evidence_checked": [
+        "Checked whether the idx1 branch is reachable only when the AVIF_TRUSTCKTYPE-gated branch was already taken (it is not — they are mutually exclusive if/else branches keyed on per-track index presence, not on the trust flag)",
+        "Checked whether some earlier code forces flags & AVIF_TRUSTCKTYPE before reaching this point — no such check exists between line 1378 and line 1476",
+        "Considered that this asymmetry might be intentional (idx1 is a well-defined global index format vs. per-track OpenDML index), but the capability name and the parallel structure of both branches strongly suggest the same trust semantics were intended for both"
+      ],
+      "missing_context": [
+        "Definition/usage of VC_CONTAINER_CAPS_DATA_HAS_KEYFRAME_FLAG in downstream demux/seek code to confirm the concrete security or correctness impact of an incorrectly granted flag",
+        "Semantics of the per-track priv->module->index_offset field (set in avi_read_stream_header_list, not in this batch) to fully confirm it represents a comparable 'index' concept to idx1",
+        "Original AVI/RIFF spec commentary in the surrounding codebase, if any, documenting intended AVIF_TRUSTCKTYPE semantics"
+      ],
+      "why_not_false_positive": "Both branches are structurally parallel implementations of the same capability grant (HAS_INDEX + DATA_HAS_KEYFRAME_FLAG) reachable within the same function and same untrusted-file-driven control flow; one path explicitly gates the keyframe-flag capability on the header's own trust assertion (AVIF_TRUSTCKTYPE) while the other omits that gate entirely, so an attacker-crafted file that leaves AVIF_TRUSTCKTYPE unset can still obtain the keyframe-flag capability purely by ensuring no per-track index is present and supplying an idx1 chunk instead.",
+      "detected_by": [
+        "state_authorization_gap"
+      ],
+      "batch_ids": [
+        "BLINDSPOT-001"
+      ],
+      "origins": [
+        "llm_gap"
+      ],
+      "candidate_id": "CAND-0053",
+      "priority_score": 0.5
+    },
+    {
+      "local_id": "F1",
+      "title": "avih chunk declared size never validated against fixed 56-byte field consumption (parser desync)",
+      "cwe": "CWE-130",
+      "category": "parser_protocol",
+      "severity_score": 4.0,
+      "exploitability_score": 3.0,
+      "confidence_score": 0.6,
+      "source": {
+        "file": "containers/avi/avi_reader.c",
+        "line": 1367,
+        "description": "avi_find_chunk() returns the attacker-declared size of the 'avih' sub-chunk into chunk_size, but chunk_size is never checked before parsing the chunk body."
+      },
+      "sink": {
+        "file": "containers/avi/avi_reader.c",
+        "line": 1388,
+        "description": "Fixed sequence of 14 SKIP_U32/READ_U32 calls (56 bytes) unconditionally consumes the avih body regardless of the declared chunk_size captured at line 1367."
+      },
+      "path": [
+        "avi_find_chunk() returns declared 'avih' size into chunk_size (1367)",
+        "chunk_size is not compared to the 56 bytes about to be consumed",
+        "SKIP_U32/READ_U32 sequence (1375-1388) reads a hardcoded 56-byte structure irrespective of the declared boundary",
+        "subsequent chunk lookups (avi_find_list for 'movi', avi_find_chunk for 'idx1') resume from a stream position that may now be inside what should have been the next chunk if chunk_size < 56"
+      ],
+      "preconditions": [
+        "Attacker supplies a crafted AVI file whose 'avih' LIST/chunk declares a size smaller than the fixed 56-byte AVIMAINHEADER structure (a malformed but not out-of-range value)"
+      ],
+      "evidence": [
+        {
+          "file": "containers/avi/avi_reader.c",
+          "line": 1367,
+          "excerpt": "status = avi_find_chunk(p_ctx, VC_FOURCC('a','v','i','h'), &chunk_size);"
+        },
+        {
+          "file": "containers/avi/avi_reader.c",
+          "line": 1375,
+          "excerpt": "SKIP_U32(p_ctx, \"dwMicroSecPerFrame\");"
+        },
+        {
+          "file": "containers/avi/avi_reader.c",
+          "line": 1381,
+          "excerpt": "num_streams = READ_U32(p_ctx, \"dwStreams\");"
+        },
+        {
+          "file": "containers/avi/avi_reader.c",
+          "line": 1388,
+          "excerpt": "SKIP_U32(p_ctx, \"dwReserved3\");"
+        }
+      ],
+      "counter_evidence_checked": [
+        "STREAM_STATUS(p_ctx) is checked once at line 1390 and would catch a hard EOF/stream error triggered by reading past the end of the underlying stream, so this cannot itself cause an out-of-bounds read of the stream buffer (the read primitives are stream-abstraction calls, not raw pointer arithmetic in this file)",
+        "num_streams (read as part of the fixed 56-byte block) is subsequently clamped to AVI_TRACKS_MAX at line 1400-1404, limiting any downstream array-indexing impact even if its value is drawn from misaligned bytes"
+      ],
+      "missing_context": [
+        "Definition of SKIP_U32/READ_U32/avi_find_chunk (not in this batch) to confirm whether they enforce any per-chunk boundary internally in addition to overall stream bounds",
+        "Whether any wrapping LIST size check elsewhere in the container framework restores synchronization before the next avi_find_list/avi_find_chunk call"
+      ],
+      "why_not_false_positive": "The declared chunk_size for 'avih' is captured into a local variable at line 1367 and never referenced again until it is overwritten by the next avi_find_list call at line 1422; nothing in the shown code compares it to the exact byte count consumed by the fixed field sequence at lines 1375-1388, so a chunk shorter than 56 bytes causes the parser to read attacker-controlled bytes belonging to a following chunk as if they were avih header fields, desynchronizing subsequent chunk parsing (movi/idx1 lookups) — a genuine declared-vs-consumed length invariant gap distinct from the buffer-bounds/integer-arithmetic CodeQL categories.",
+      "detected_by": [
+        "parser_protocol_gap"
+      ],
+      "batch_ids": [
+        "BLINDSPOT-001"
+      ],
+      "origins": [
+        "llm_gap"
+      ],
+      "candidate_id": "CAND-0054",
+      "priority_score": 0.7
+    },
+    {
+      "local_id": "F2",
+      "title": "Stream read/seek callbacks installed before open success is finalized are not rolled back on the error path",
+      "cwe": "CWE-459",
+      "category": "parser_protocol",
+      "severity_score": 5.0,
+      "exploitability_score": 3.0,
+      "confidence_score": 0.3,
+      "source": {
+        "file": "containers/avi/avi_reader.c",
+        "line": 1434,
+        "description": "p_ctx->priv->pf_close/pf_read/pf_seek are assigned to AVI-specific callbacks midway through avi_reader_open, before the function has committed to returning success (several further fallible steps follow)."
+      },
+      "sink": {
+        "file": "containers/avi/avi_reader.c",
+        "line": 1510,
+        "description": "The error-cleanup path frees module and sets p_ctx->priv->module = NULL, but does not reset p_ctx->priv->pf_read/pf_seek/pf_close, leaving them pointing at AVI callbacks that dereference the now-NULL module if ever invoked."
+      },
+      "path": [
+        "avi_reader_open assigns p_ctx->priv->pf_close/pf_read/pf_seek at lines 1434-1436",
+        "further fallible operations continue (idx1 lookup, avi_reader_seek call, STREAM_STATUS check at line 1501)",
+        "on failure the code jumps to error: (1504), frees module, sets p_ctx->priv->module = NULL (1511), and returns a non-SUCCESS status without clearing pf_read/pf_seek/pf_close (1504-1512)"
+      ],
+      "preconditions": [
+        "avi_reader_open must fail after line 1436 but before line 1502 (e.g. the STREAM_STATUS check at line 1501 fails)",
+        "the calling framework must, after receiving a failed open status, still be capable of invoking p_ctx->priv->pf_read or pf_seek on this p_ctx (e.g. does not immediately destroy/reset priv on open failure)"
+      ],
+      "evidence": [
+        {
+          "file": "containers/avi/avi_reader.c",
+          "line": 1434,
+          "excerpt": "p_ctx->priv->pf_close = avi_reader_close;\n   p_ctx->priv->pf_read = avi_reader_read;\n   p_ctx->priv->pf_seek = avi_reader_seek;"
+        },
+        {
+          "file": "containers/avi/avi_reader.c",
+          "line": 1501,
+          "excerpt": "if((status = STREAM_STATUS(p_ctx)) != VC_CONTAINER_SUCCESS) goto error;"
+        },
+        {
+          "file": "containers/avi/avi_reader.c",
+          "line": 1510,
+          "excerpt": "if (module) free(module);\n   p_ctx->priv->module = NULL;\n   return status;"
+        }
+      ],
+      "counter_evidence_checked": [
+        "p_ctx->tracks/tracks_num are correctly unwound in the error path (lines 1506-1509), showing the author does perform partial rollback for some fields, but pf_read/pf_seek/pf_close are omitted from that rollback",
+        "It is plausible the surrounding container framework (not shown) always discards or fully resets p_ctx->priv when pf_open returns non-SUCCESS, which would make this unreachable; this could not be confirmed from the batch"
+      ],
+      "missing_context": [
+        "The generic container framework's pf_open dispatch loop (e.g. vc_containers.c) to determine whether it invokes pf_read/pf_seek or reuses the same p_ctx after a failed avi_reader_open, or whether it resets/frees priv itself",
+        "Implementation of avi_reader_read and avi_reader_seek to confirm they dereference p_ctx->priv->module without a NULL check"
+      ],
+      "why_not_false_positive": "The assignment of read/seek/close callbacks and the error-path cleanup are both fully visible in this batch and are asymmetric: module and tracks are unwound on error but the callback pointers are not, so the object's on-error state is a mix of 'never opened' (module=NULL, tracks=NULL) and 'opened' (priv callbacks point to functions expecting a valid module) — a concrete partial-initialization/state-invariant violation in the shown code, independent of what the caller does with it.",
+      "detected_by": [
+        "parser_protocol_gap"
+      ],
+      "batch_ids": [
+        "BLINDSPOT-001"
+      ],
+      "origins": [
+        "llm_gap"
+      ],
+      "candidate_id": "CAND-0055",
+      "priority_score": 0.5
+    },
+    {
+      "local_id": "SPDIF-1",
+      "title": "Redundant application of in->offset causes out-of-bounds read during AC3 byte-swap copy",
+      "cwe": "CWE-125",
+      "category": "parser_protocol",
+      "severity_score": 6.5,
+      "exploitability_score": 5.0,
+      "confidence_score": 0.7,
+      "source": {
+        "file": "interface/mmal/components/spdif.c",
+        "line": 195,
+        "description": "in_data is defined as in->data already advanced by in->offset, establishing the invariant that in_data[0] is the first valid byte of the frame."
+      },
+      "sink": {
+        "file": "interface/mmal/components/spdif.c",
+        "line": 249,
+        "description": "The byte-swap copy loop indexes in_data with in->offset added a second time, reading from in->data[2*in->offset + i*2 + 1] instead of the intended in->data[in->offset + i*2 + 1]."
+      },
+      "path": [
+        "in = mmal_queue_get(...) supplies an attacker/upstream-influenced buffer with header fields offset and length (line 111)",
+        "in_data = in->data + in->offset established as the offset-normalized frame pointer (line 195)",
+        "AC3 header sanity checks correctly use in_data[0..5] without re-adding offset (lines 198-216)",
+        "byte-order branch re-adds in->offset a second time inside the loop bound by frame_size (lines 245-251), unlike the sibling memcpy branch which correctly uses in_data directly (line 254)",
+        "resulting read index can exceed the buffer's valid [offset, offset+length) region by an extra in->offset bytes, potentially beyond alloc_size"
+      ],
+      "preconditions": [
+        "Input buffer's AC3 sync-word check at lines 204-205 passes (note: this check itself is weak, using OR instead of AND between the two candidate byte patterns)",
+        "in_data[0] == 0x0B branch is taken (le/be swap path)",
+        "in->offset is non-zero when the buffer is delivered to this component (common when upstream strips a container/parser header)",
+        "frame_size computed at line 238 is large enough that 2*in->offset + frame_size*2 exceeds the buffer's actual allocation"
+      ],
+      "evidence": [
+        {
+          "file": "interface/mmal/components/spdif.c",
+          "line": 195,
+          "excerpt": "in_data = in->data + in->offset;"
+        },
+        {
+          "file": "interface/mmal/components/spdif.c",
+          "line": 245,
+          "excerpt": "if (in_data[0] == 0x0B)"
+        },
+        {
+          "file": "interface/mmal/components/spdif.c",
+          "line": 249,
+          "excerpt": "out->data[8+i*2] = in_data[in->offset+i*2+1];"
+        },
+        {
+          "file": "interface/mmal/components/spdif.c",
+          "line": 250,
+          "excerpt": "out->data[8+i*2+1] = in_data[in->offset+i*2];"
+        },
+        {
+          "file": "interface/mmal/components/spdif.c",
+          "line": 254,
+          "excerpt": "memcpy(out->data + 8, in_data, in->length);"
+        }
+      ],
+      "counter_evidence_checked": [
+        "Checked whether frame_size is bounded (MMAL_MIN(in->length, spdif_frame_size-8)/2 at line 238) — it is, but this only bounds the loop trip count, not the base index which is already shifted by the duplicated offset.",
+        "Checked the sibling else-branch memcpy (line 254) which uses in_data without re-adding offset, confirming the loop's extra +in->offset is inconsistent with the established in_data convention rather than intentional.",
+        "Checked lock/unlock pairing around this region (lines 193-194, 259-260) — buffers are locked/unlocked correctly, so this is not a use-after-unlock issue, purely an index computation defect."
+      ],
+      "missing_context": [
+        "Actual numeric values of SPDIF_AC3_FRAME_SIZE/SPDIF_EAC3_FRAME_SIZE and typical/maximum in->offset produced by upstream decoders feeding this port, needed to quantify how far past alloc_size the read can go.",
+        "Whether mmal_buffer_header_mem_lock or an underlying allocator adds guard/tail padding that could absorb small over-reads."
+      ],
+      "why_not_false_positive": "The invariant that in_data already encodes in->offset is unambiguous from its definition at line 195 and is honored everywhere else in the function (header checks at 198-216, sample-rate byte at 214, and the memcpy at line 254). Only the byte-swap loop at lines 249-250 breaks this invariant by re-adding in->offset, which is a clear semantic inconsistency rather than an intended double-indirection; this class of aliasing/redundant-offset bug is unlikely to be caught by a generic bounds-check dataflow query because the flagged expression is a syntactically valid, in-bounds-looking array index whose error only manifests when the pointer-base-plus-offset invariant established earlier in the function is considered.",
+      "detected_by": [
+        "parser_protocol_gap",
+        "resource_error_gap",
+        "state_authorization_gap"
+      ],
+      "batch_ids": [
+        "BLINDSPOT-002"
+      ],
+      "origins": [
+        "llm_gap"
+      ],
+      "candidate_id": "CAND-0056",
+      "priority_score": 2.3
+    },
+    {
+      "local_id": "SPDIF-2",
+      "title": "Sample-rate mismatch path mutates port format and signals reconfiguration without setting the needs_configuring gate used to pause processing",
+      "cwe": "CWE-841",
+      "category": "state_authorization",
+      "severity_score": 4.5,
+      "exploitability_score": 3.5,
+      "confidence_score": 0.3,
+      "source": {
+        "file": "interface/mmal/components/spdif.c",
+        "line": 220,
+        "description": "Per-buffer sample_rate is compared against the currently configured port_out format; a mismatch triggers an inline reconfiguration signal rather than routing through the event-buffer handling path."
+      },
+      "sink": {
+        "file": "interface/mmal/components/spdif.c",
+        "line": 230,
+        "description": "Function returns 0 after mutating port_in->format and emitting a format-changed event, but without setting port_out->priv->module->needs_configuring — the only flag checked at function entry (line 108) to pause reprocessing until the output is reconfigured."
+      },
+      "path": [
+        "Every call re-fetches an input buffer and compares its sample_rate to port_out->format->es->audio.sample_rate (line 220)",
+        "On mismatch, port_in->format->es->audio.sample_rate is overwritten and a format-changed event is sent to notify downstream (lines 224-225)",
+        "Both buffers are put back onto their internal queues and the function returns 0 (lines 226-230) instead of being routed through the guarded event-buffer path (lines 116-138) which normally precedes any needs_configuring transition",
+        "Because port_out->format is not updated here, the next invocation's guard at line 108 does not block re-entry, and line 220's comparison will again find a mismatch for the same or subsequent buffers until an external actor reconfigures port_out"
+      ],
+      "preconditions": [
+        "Caller invokes spdif_do_processing repeatedly (e.g., in a processing loop) without an intervening backoff",
+        "Downstream does not promptly reconfigure port_out's format in response to the emitted event",
+        "needs_configuring is only ever set via a code path not present in this batch (its setter is not shown)"
+      ],
+      "evidence": [
+        {
+          "file": "interface/mmal/components/spdif.c",
+          "line": 108,
+          "excerpt": "if (port_out->priv->module->needs_configuring)\n      return 0;"
+        },
+        {
+          "file": "interface/mmal/components/spdif.c",
+          "line": 220,
+          "excerpt": "if (sample_rate != port_out->format->es->audio.sample_rate)"
+        },
+        {
+          "file": "interface/mmal/components/spdif.c",
+          "line": 224,
+          "excerpt": "port_in->format->es->audio.sample_rate = sample_rate;"
+        },
+        {
+          "file": "interface/mmal/components/spdif.c",
+          "line": 225,
+          "excerpt": "spdif_send_event_format_changed(component, port_out, port_in->format);"
+        },
+        {
+          "file": "interface/mmal/components/spdif.c",
+          "line": 230,
+          "excerpt": "return 0;"
+        }
+      ],
+      "counter_evidence_checked": [
+        "Checked the alternate, event-buffer-driven format-change path (lines 116-138): it also does not visibly set needs_configuring within this batch, so the asymmetry may be benign if the flag is set elsewhere in a way that both paths eventually reach — this weakens rather than eliminates the concern since no such reachability is shown here.",
+        "Checked whether mmal_queue_put_back could reorder buffers to avoid a tight spin — semantics of mmal_queue_put_back are not defined in this batch."
+      ],
+      "missing_context": [
+        "Definition/setter of MMAL_COMPONENT_MODULE_T.needs_configuring and where port_out->format is actually updated to match port_in's new sample rate.",
+        "The outer scheduling loop that invokes spdif_do_processing, to determine whether returning 0 here causes tight re-invocation versus a bounded retry/backoff.",
+        "Semantics of mmal_queue_put_back (front vs back of queue) which determines whether the same mismatched buffer is retried immediately."
+      ],
+      "why_not_false_positive": "The code demonstrably mutates port_in's format and emits a reconfiguration event through a different control path than the one gated by needs_configuring, and does not itself set that flag, so on its face there is no guaranteed forward-progress or re-entry guard for this specific state transition; confidence is kept low precisely because the setter of needs_configuring and the caller's retry behavior are not present in this batch, so full reachability of a stuck/spinning state cannot be established from the supplied code alone.",
+      "detected_by": [
+        "state_authorization_gap"
+      ],
+      "batch_ids": [
+        "BLINDSPOT-002"
+      ],
+      "origins": [
+        "llm_gap"
+      ],
+      "candidate_id": "CAND-0057",
+      "priority_score": 0.5
+    },
+    {
+      "local_id": "spdif-length-off-by-one",
+      "title": "Length validation checks for >=5 bytes but code later reads a 6th byte",
+      "cwe": "CWE-125",
+      "category": "parser_and_protocol_invariants",
+      "severity_score": 3.5,
+      "exploitability_score": 2.5,
+      "confidence_score": 0.5,
+      "source": {
+        "file": "interface/mmal/components/spdif.c",
+        "line": 198,
+        "description": "Length sanity check only guarantees in->length >= 5, validating access to in_data[0..4]."
+      },
+      "sink": {
+        "file": "interface/mmal/components/spdif.c",
+        "line": 240,
+        "description": "out->data[5] = in_data[5] & 0x7; reads in_data[5], the 6th byte, which is not covered by the preceding length>=5 check."
+      },
+      "path": [
+        "in->length is attacker/upstream-controlled data length for the AC3 frame",
+        "line 198 rejects frames with in->length < 5, implying the code treats length==5 as an acceptable, fully-parsed frame",
+        "line 240 unconditionally reads in_data[5] (the bsmod field) whenever the frame passes the sync-word and sample-rate checks, regardless of whether length was 5 or larger"
+      ],
+      "preconditions": [
+        "in->length == 5 exactly (minimum value accepted by the guard at line 198)",
+        "the 5 bytes present pass the sync-word check (lines 204-205) and sample-rate derivation (line 214-216), and the sample rate matches the current output format so the function does not take the early-return format-change path at line 220-231"
+      ],
+      "evidence": [
+        {
+          "file": "interface/mmal/components/spdif.c",
+          "line": 198,
+          "excerpt": "if (in->length < 5)"
+        },
+        {
+          "file": "interface/mmal/components/spdif.c",
+          "line": 240,
+          "excerpt": "out->data[5] = in_data[5] & 0x7; /* bsmod */"
+        }
+      ],
+      "counter_evidence_checked": [
+        "Confirmed no additional length check (e.g. in->length < 6) exists between lines 198 and 240 that would catch the length==5 case",
+        "Considered that mmal buffers are typically allocated with alloc_size >= length and slack padding, which would make this an over-read of stale/uninitialized bytes within the same allocation rather than a hard crash, reducing severity but not eliminating the invariant violation"
+      ],
+      "missing_context": [
+        "Typical/minimum alloc_size used for input buffers on this port, to determine whether the 6th byte read is likely to land within the same heap allocation (info read of uninitialized memory) or truly out of the allocated region (crash/OOB read)"
+      ],
+      "why_not_false_positive": "The length guard's stated invariant (>=5 bytes checked at line 198) does not match the actual number of bytes the parser consumes before reaching the output stage (6 bytes, via in_data[5] at line 240); this is a concrete off-by-one between declared-valid length and consumed length local to this function, independent of any CodeQL buffer-bounds candidate for this file (none supplied).",
+      "detected_by": [
+        "parser_protocol_gap"
+      ],
+      "batch_ids": [
+        "BLINDSPOT-002"
+      ],
+      "origins": [
+        "llm_gap"
+      ],
+      "candidate_id": "CAND-0058",
+      "priority_score": 0.4
+    }
+  ]
+}

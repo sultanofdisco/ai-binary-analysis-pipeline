@@ -1,0 +1,78 @@
+{
+  "comparison_scope": {
+    "repository": "https://github.com/raspberrypi/userland",
+    "excluded_path_segments": [
+      "examples",
+      "test",
+      "test_apps",
+      "tests"
+    ],
+    "overlap_definition": "candidate source/sink/evidence location versus alert location"
+  },
+  "flawfinder": {
+    "version": "2.0.19",
+    "alerts": 608,
+    "unique_locations": 586,
+    "levels": {
+      "1": 236,
+      "2": 293,
+      "3": 6,
+      "4": 73
+    },
+    "categories": {
+      "buffer": 473,
+      "misc": 57,
+      "format": 38,
+      "integer": 33,
+      "obsolete": 6,
+      "shell": 1
+    },
+    "top_api_names": {
+      "memcpy": 188,
+      "strlen": 176,
+      "fopen": 39,
+      "strncpy": 37,
+      "atoi": 33,
+      "strcpy": 22,
+      "snprintf": 18,
+      "open": 18,
+      "sscanf": 13,
+      "sprintf": 9,
+      "strncat": 7,
+      "vsnprintf": 6,
+      "printf": 6,
+      "usleep": 6,
+      "vfprintf": 5
+    }
+  },
+  "pipeline": {
+    "codeql_candidates": 51,
+    "llm_gap_candidates": 7,
+    "all_candidates": 58
+  },
+  "overlap": {
+    "codeql_exact_candidate_ids": [
+      "CAND-0013",
+      "CAND-0035",
+      "CAND-0036",
+      "CAND-0037",
+      "CAND-0051"
+    ],
+    "codeql_within_3_lines_candidate_ids": [
+      "CAND-0012",
+      "CAND-0013",
+      "CAND-0035",
+      "CAND-0036",
+      "CAND-0037",
+      "CAND-0038",
+      "CAND-0051"
+    ],
+    "llm_gap_exact_candidate_ids": [],
+    "llm_gap_within_3_lines_candidate_ids": []
+  },
+  "limitations": [
+    "No ground-truth labels are available, so alert counts and overlap are not precision or recall.",
+    "Flawfinder is lexical while CodeQL is path/data-flow based; one candidate can span several locations.",
+    "LLM-gap candidates remain hypotheses until independent static or dynamic confirmation."
+  ]
+}

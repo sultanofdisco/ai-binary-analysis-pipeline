@@ -1,0 +1,33 @@
+{
+  "multi_agent_executions": 9,
+  "distinct_primary_roles": [
+    "parser_protocol_gap",
+    "resource_error_gap",
+    "state_authorization_gap"
+  ],
+  "required_batch_results": 3,
+  "completed_batch_results": 3,
+  "completed_batch_ids": [
+    "BATCH-159",
+    "BLINDSPOT-001",
+    "BLINDSPOT-002"
+  ],
+  "failed_primary_executions": 0,
+  "claude_verifications": 5,
+  "requested_claude_verifications": 5,
+  "failed_claude_verifications": 0,
+  "actual_claude_verified": true,
+  "codeql_required": true,
+  "codeql_available": true,
+  "codeql_executed": true,
+  "codeql_candidates": 51,
+  "target_repository_match": true,
+  "dynamic_required_for_hold": true,
+  "dynamic_requested_candidates": 1,
+  "dynamic_executed_candidates": 1,
+  "dynamic_reproduced_candidates": 1,
+  "dynamic_target_confirmed_candidates": 0,
+  "dynamic_ready": true,
+  "structural_ready": true,
+  "assignment_ready": true
+}

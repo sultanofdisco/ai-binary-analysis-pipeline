@@ -1,10 +1,15 @@
 # CodeQL-first Multi-Agent SAST and Binary Analysis Pipeline
 
+BlindSpot 하이브리드 실험과 기존 방식의 실측 비교: [`docs/BLINDSPOT_EXPERIMENT.md`](docs/BLINDSPOT_EXPERIMENT.md)
+
+제출용 기본 구조는 `1 CodeQL 경보 배치 + 2 BlindSpot 함수`, 다중 에이전트 합의 우선 Claude 검증, 정적 `hold` 후보만 대상으로 하는 trusted ASan 검증이다.
+
 CodeQL의 전역 정적 분석과 LLM의 의미론적 분석을 분리한 증거 중심 보안 분석 파이프라인입니다.
 
 - GitHub: https://github.com/sultanofdisco/ai-binary-analysis-pipeline
 - 검증 대상: https://github.com/raspberrypi/userland
 - 실제 실행 요약: [`docs/RASPBERRYPI_USERLAND_RESULTS.md`](docs/RASPBERRYPI_USERLAND_RESULTS.md)
+- 다른 SAST와의 실측 비교: [`docs/TOOL_COMPARISON.md`](docs/TOOL_COMPARISON.md)
 - 선별 실행 증적: [`evidence/raspberrypi-userland`](evidence/raspberrypi-userland)
 
 ## 저장소 분석 경로

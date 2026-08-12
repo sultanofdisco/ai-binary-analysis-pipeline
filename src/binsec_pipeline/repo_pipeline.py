@@ -6,11 +6,13 @@ import os
 import subprocess
 import configparser
 import sys
+from copy import deepcopy
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .blindspot import extract_functions, function_batch, public_function, select_blindspot_functions
 from .codeql import run_codeql
 from .core import clamp_number, parse_json_response, write_json
 from .repo_prompts import AGENT_ROLES, analysis_prompt, claude_validation_prompt
@@ -181,6 +183,43 @@ def diverse_priority(candidates: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return first_by_family + remainder
 
 
+def primary_detector_count(candidate: dict[str, Any]) -> int:
+    return len({
+        str(item) for item in candidate.get("detected_by", [])
+        if str(item) in AGENT_ROLES
+    })
+
+
+def select_verification_queue(
+    candidates: list[dict[str, Any]], max_validations: int, blindspot_slots: int = 0,
+) -> list[dict[str, Any]]:
+    """Prioritize agent consensus, then reserve CodeQL-no-alert capacity."""
+    if max_validations <= 0:
+        return []
+    ordered = diverse_priority(candidates)
+    consensus = sorted(
+        (item for item in candidates if primary_detector_count(item) >= 2),
+        key=lambda item: (-primary_detector_count(item), -float(item.get("priority_score", 0.0))),
+    )
+    blindspot = [
+        item for item in ordered
+        if any(str(batch_id).startswith("BLINDSPOT-") for batch_id in item.get("batch_ids", []))
+    ]
+    selected = consensus[:max_validations]
+    selected_ids = {id(item) for item in selected}
+    selected_blindspots = sum(item in blindspot for item in selected)
+    for item in blindspot:
+        if len(selected) >= max_validations or selected_blindspots >= max(0, blindspot_slots):
+            break
+        if id(item) in selected_ids:
+            continue
+        selected.append(item)
+        selected_ids.add(id(item))
+        selected_blindspots += 1
+    selected.extend(item for item in ordered if id(item) not in selected_ids)
+    return selected[:max_validations]
+
+
 def select_analysis_batches(
     batches: list[dict[str, Any]], codeql_candidates: list[dict[str, Any]], limit: int
 ) -> list[dict[str, Any]]:
@@ -200,6 +239,64 @@ def select_analysis_batches(
             selected_ids.append(batch["batch_id"])
     by_id = {batch["batch_id"]: batch for batch in batches}
     return [by_id[item] for item in selected_ids if item in by_id]
+
+
+def select_hybrid_analysis_batches(
+    repo: Path, files: list[Path], batches: list[dict[str, Any]],
+    codeql_candidates: list[dict[str, Any]], observed_codeql_candidates: list[dict[str, Any]],
+    policy: dict[str, Any], limit: int,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
+    """Mix alert-led review with deterministic CodeQL-no-alert function review."""
+    cfg = policy.get("selection", {})
+    codeql_count = min(max(0, int(cfg.get("codeql_batches", 1))), limit)
+    blindspot_count = min(max(0, int(cfg.get("blindspot_batches", limit - codeql_count))), limit - codeql_count)
+    codeql_selected = select_analysis_batches(batches, codeql_candidates, codeql_count)
+    for batch in codeql_selected:
+        batch["selection_origin"] = "codeql_alert"
+
+    excluded_ranges = {
+        (segment["file"], int(segment["start_line"]), int(segment["end_line"]))
+        for batch in codeql_selected for segment in batch["files"]
+    }
+    functions = extract_functions(repo, files, observed_codeql_candidates)
+    chosen_functions = select_blindspot_functions(
+        functions, blindspot_count,
+        max_chars=int(policy.get("repository", {}).get("batch_max_chars", 60000)),
+        min_score=int(cfg.get("blindspot_min_score", 6)),
+        excluded_ranges=excluded_ranges,
+    )
+    blindspot_batches = [function_batch(record, index) for index, record in enumerate(chosen_functions, 1)]
+    selected = [*codeql_selected, *blindspot_batches]
+
+    # If a small repository has too few scored functions, preserve the requested
+    # execution count with ordinary batches and make the fallback explicit.
+    selected_ids = {item["batch_id"] for item in selected}
+    for batch in batches:
+        if len(selected) >= limit:
+            break
+        if batch["batch_id"] in selected_ids:
+            continue
+        batch["selection_origin"] = "coverage_fallback"
+        selected.append(batch)
+        selected_ids.add(batch["batch_id"])
+
+    manifest = {
+        "mode": "hybrid_blindspot",
+        "requested_batches": limit,
+        "codeql_alert_batches": sum(item.get("selection_origin") == "codeql_alert" for item in selected),
+        "blindspot_no_alert_batches": sum(item.get("selection_origin") == "blindspot_no_codeql_alert" for item in selected),
+        "coverage_fallback_batches": sum(item.get("selection_origin") == "coverage_fallback" for item in selected),
+        "functions_extracted": len(functions),
+        "functions_touched_by_observed_codeql_alerts": sum(bool(item["codeql_touched"]) for item in functions),
+        "observed_codeql_alerts": len(observed_codeql_candidates),
+        "selected": [{
+            "batch_id": item["batch_id"],
+            "selection_origin": item.get("selection_origin", "unknown"),
+            "blindspot_score": item.get("blindspot_score"),
+            "functions": item.get("functions", []),
+        } for item in selected],
+    }
+    return selected, functions, manifest
 
 
 def invoke_runner(
@@ -479,6 +576,129 @@ def fp_gate(
     }
 
 
+def select_dynamic_candidates(
+    candidates: list[dict[str, Any]], gate: dict[str, Any], policy: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """Route only evidence-valid hold candidates to expensive execution."""
+    cfg = policy.get("dynamic", {})
+    maximum = max(0, int(cfg.get("max_candidates", 3)))
+    minimum_detectors = max(1, int(cfg.get("minimum_independent_detectors", 2)))
+    decisions = {item["candidate_id"]: item for item in gate.get("decisions", [])}
+    eligible = [
+        item for item in candidates
+        if (decisions.get(item["candidate_id"]) or {}).get("decision") == "hold"
+        and (decisions.get(item["candidate_id"]) or {}).get("local_evidence_checks", {}).get("passed", False)
+        and primary_detector_count(item) >= minimum_detectors
+    ]
+    eligible.sort(
+        key=lambda item: (-primary_detector_count(item), -float(item.get("priority_score", 0.0)))
+    )
+    return eligible[:maximum]
+
+
+def apply_dynamic_gate(gate: dict[str, Any], dynamic: dict[str, Any]) -> dict[str, Any]:
+    """Promote only sanitizer-backed reproduction in the real target context."""
+    result = deepcopy(gate)
+    by_id = {item.get("candidate_id"): item for item in dynamic.get("results", [])}
+    for decision in result.get("decisions", []):
+        if decision.get("decision") != "hold":
+            continue
+        execution = by_id.get(decision.get("candidate_id"))
+        if not execution:
+            continue
+        decision["dynamic_validation"] = execution
+        status = execution.get("status")
+        if (
+            status == "reproduced"
+            and execution.get("scope") == "target_repository"
+            and execution.get("sanitizer_evidence") is True
+        ):
+            decision["decision"] = "pass"
+            decision["reasons"].append("target-context sanitizer reproduction confirmed")
+        elif status == "reproduced":
+            decision["reasons"].append(
+                "isolated harness reproduced the defect, but target reachability remains unproven"
+            )
+        elif status == "not_reproduced":
+            decision["reasons"].append("configured dynamic test did not reproduce the candidate")
+        else:
+            decision["reasons"].append("dynamic validation was inconclusive")
+    result["counts"] = {
+        name: sum(item["decision"] == name for item in result.get("decisions", []))
+        for name in ("pass", "hold", "manual_review", "reject")
+    }
+    return result
+
+
+def run_repository_dynamic_validation(
+    repo: Path, run_dir: Path, candidates: list[dict[str, Any]],
+    gate: dict[str, Any], policy: dict[str, Any],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    cfg = policy.get("dynamic", {})
+    mode = str(cfg.get("mode", "plan_only"))
+    selected = select_dynamic_candidates(candidates, gate, policy)
+    public_policy = {
+        key: value for key, value in cfg.items()
+        if key not in {"environment"} and not any(marker in key.upper() for marker in ("KEY", "TOKEN", "SECRET", "PASSWORD"))
+    }
+    queue = {
+        "mode": mode,
+        "selection_policy": "hold_only_then_primary_agent_consensus",
+        "items": [{
+            "candidate_id": item["candidate_id"],
+            "primary_detector_count": primary_detector_count(item),
+            "priority_score": item.get("priority_score", 0),
+            "batch_ids": item.get("batch_ids", []),
+            "title": item.get("title"),
+        } for item in selected],
+    }
+    write_json(run_dir / "dynamic_validation_queue.json", queue)
+    dynamic: dict[str, Any] = {
+        "mode": mode, "requested_candidates": len(selected), "results": [], "warnings": []
+    }
+    command = portable_command(cfg.get("sandbox_runner_command") or [])
+    environment = cfg.get("environment") or {}
+    timeout = int(cfg.get("timeout_seconds", 300))
+    if not selected:
+        dynamic["warnings"].append("No eligible hold candidate met the dynamic routing policy")
+    elif mode != "execute":
+        dynamic["warnings"].append("Dynamic execution is plan-only by policy")
+    elif not command:
+        dynamic["warnings"].append("Execute requested without a trusted sandbox runner")
+    else:
+        for candidate in selected:
+            request = {
+                "candidate": candidate,
+                "source_context": line_context(repo, candidate),
+                "policy": public_policy,
+            }
+            response, metrics = invoke_runner(
+                command, environment, json.dumps(request, ensure_ascii=False), repo, timeout,
+                run_dir / "dynamic" / candidate["candidate_id"], None,
+            )
+            allowed = {"reproduced", "not_reproduced", "inconclusive"}
+            if not response or response.get("status") not in allowed:
+                dynamic["results"].append({
+                    "candidate_id": candidate["candidate_id"], "status": "error",
+                    "scope": "unknown", "sanitizer_evidence": False,
+                    "error": metrics.get("error") or "runner returned an invalid dynamic result",
+                })
+                continue
+            dynamic["results"].append({**response, "candidate_id": candidate["candidate_id"]})
+    dynamic["executed_candidates"] = sum(item.get("status") != "error" for item in dynamic["results"])
+    dynamic["reproduced_candidates"] = sum(item.get("status") == "reproduced" for item in dynamic["results"])
+    dynamic["target_confirmed_candidates"] = sum(
+        item.get("status") == "reproduced"
+        and item.get("scope") == "target_repository"
+        and item.get("sanitizer_evidence") is True
+        for item in dynamic["results"]
+    )
+    write_json(run_dir / "dynamic_validation.json", dynamic)
+    final_gate = apply_dynamic_gate(gate, dynamic)
+    write_json(run_dir / "final_gate.json", final_gate)
+    return dynamic, final_gate
+
+
 def build_gap_confirmation_queue(candidates: list[dict[str, Any]]) -> dict[str, Any]:
     items = []
     for candidate in candidates:
@@ -535,8 +755,10 @@ def write_token_savings(
 def write_assignment_report(
     run_dir: Path, manifest: dict[str, Any], batches: list[dict[str, Any]],
     agents: list[dict[str, Any]], candidates: list[dict[str, Any]],
-    gate: dict[str, Any], metrics: list[dict[str, Any]], codeql_status: dict[str, Any]
+    gate: dict[str, Any], metrics: list[dict[str, Any]], codeql_status: dict[str, Any],
+    dynamic: dict[str, Any] | None = None,
 ) -> None:
+    dynamic = dynamic or {"mode": "plan_only", "results": [], "warnings": []}
     lines = [
         "# Multi-Agent SAST Assignment Report", "", "## Execution Summary", "",
         f"- Repository: `{manifest['repository']}`", f"- Source files: {manifest['source_file_count']}",
@@ -547,6 +769,11 @@ def write_assignment_report(
         f"- Reported batches: {len(set(item['batch_id'] for item in agents))}",
         f"- CodeQL: available `{codeql_status.get('available')}`, executed `{codeql_status.get('executed')}`, candidates `{codeql_status.get('candidate_count', 0)}`",
         f"- Agent executions: {len(agents)}", f"- FP gate: `{json.dumps(gate['counts'])}`", "",
+        "## Batch Selection Strategy", "",
+        f"- Mode: `{(manifest.get('selection') or {}).get('mode', 'codeql_priority')}`",
+        f"- CodeQL-alert batches: `{(manifest.get('selection') or {}).get('codeql_alert_batches', len(batches))}`",
+        f"- CodeQL-no-alert BlindSpot batches: `{(manifest.get('selection') or {}).get('blindspot_no_alert_batches', 0)}`",
+        "- BlindSpot selection is deterministic and consumes no LLM ranking tokens.", "",
         "## Agent Roles", ""
     ]
     for role, description in AGENT_ROLES.items():
@@ -579,8 +806,22 @@ def write_assignment_report(
         "|---:|---:|---:|---:|---:|",
         f"| {codeql_status.get('raw_candidate_count', 0)} | {codeql_status.get('candidate_count', 0)} | "
         f"{origin_counts['codeql_only']} | {origin_counts['llm_gap_only']} | {origin_counts['correlated']} |", "",
-        "CodeQL handles structural whole-repository detection. The LLM agents review only semantic gaps, while Claude validates the highest-priority merged evidence packets.", "",
+        "CodeQL handles structural whole-repository detection. The LLM agents review semantic gaps, while Claude uses a stratified queue that reserves validation slots for CodeQL-no-alert BlindSpot findings.", "",
+        "## Hold-Only Dynamic Validation", "",
+        f"- Mode: `{dynamic.get('mode', 'plan_only')}`",
+        f"- Routed hold candidates: `{dynamic.get('requested_candidates', 0)}`",
+        f"- Executed: `{dynamic.get('executed_candidates', 0)}`",
+        f"- Isolated/target reproductions: `{dynamic.get('reproduced_candidates', 0)}`",
+        f"- Target-context confirmations: `{dynamic.get('target_confirmed_candidates', 0)}`", "",
     ])
+    if dynamic.get("results"):
+        lines.extend(["| Candidate | Status | Scope | Sanitizer evidence |", "|---|---|---|---|"])
+        for item in dynamic["results"]:
+            lines.append(
+                f"| {item.get('candidate_id')} | {item.get('status')} | {item.get('scope')} | "
+                f"{item.get('sanitizer_evidence', False)} |"
+            )
+        lines.append("")
     candidate_map = {item["candidate_id"]: item for item in candidates}
     lines.extend([
         "## Candidate Verdicts", "",
@@ -632,7 +873,7 @@ def write_assignment_report(
         "## Token-Saving Design", "",
         "- CodeQL performs whole-repository structural analysis before any LLM review.",
         "- Semantic-gap agents avoid broad rediscovery of CodeQL `verify_only` categories.",
-        "- CodeQL-hit batches are prioritized; fixed-size batches preserve the assignment evidence requirement.",
+        "- One alert-led batch preserves SAST verification while deterministic BlindSpotScore selects CodeQL-no-alert functions without an extra LLM call.",
         "- Claude receives only candidate-centered source/sink windows.",
         "- Prompt-hash cache avoids paying for unchanged batches.",
         "- Deterministic evidence checks reject malformed candidates before Claude calls.", "",
@@ -642,8 +883,8 @@ def write_assignment_report(
         "## False-Positive Controls", "",
         "Candidate locations and excerpts are checked against disk, independent detectors are counted, Claude performs contradiction-first review, and only deterministic gate decisions are accepted.", "",
         "## Limitations", "",
-        "This run covers the three assignment batches listed above, not every source batch in the repository.",
-        "A static `pass` remains a candidate for authorized dynamic reproduction; it is not proof of exploitability by itself.",
+        "This run covers the three assignment batches listed above, not every function or source batch in the repository.",
+        "An isolated harness reproduction proves the local defect condition, not reachability in the target. Only target-context sanitizer evidence may promote a hold candidate.",
         "Token counts are deterministic character-based estimates and may differ from provider billing.", ""
     ])
     (run_dir / "assignment_report.md").write_text("\n".join(lines), encoding="utf-8")
@@ -660,7 +901,38 @@ def analyze_repository(repo: Path, output_root: Path, policy: dict[str, Any], ba
     batches = make_batches(repo, files, policy)
     required = int(policy.get("repository", {}).get("required_batch_results", 3))
     codeql_candidates, codeql_status, coverage = run_codeql(repo, run_dir, policy)
-    selected = select_analysis_batches(batches, codeql_candidates, batch_limit or required)
+    observed_codeql_candidates = list(codeql_candidates)
+    suppressed_path = run_dir / "codeql" / "suppressed_candidates.json"
+    if suppressed_path.is_file():
+        suppressed = json.loads(suppressed_path.read_text(encoding="utf-8")).get("items", [])
+        observed_codeql_candidates.extend(item["candidate"] for item in suppressed if item.get("candidate"))
+    limit = batch_limit or required
+    selection_mode = str(policy.get("selection", {}).get("mode", "codeql_priority"))
+    if selection_mode == "hybrid_blindspot":
+        selected, functions, selection_manifest = select_hybrid_analysis_batches(
+            repo, files, batches, codeql_candidates, observed_codeql_candidates, policy, limit
+        )
+        write_json(run_dir / "function_index.json", {"functions": [public_function(item) for item in functions]})
+        write_json(run_dir / "blindspot_scores.json", {
+            "functions": [
+                public_function(item) for item in sorted(
+                    functions, key=lambda value: (-int(value["blindspot_score"]), value["function_id"])
+                )
+            ]
+        })
+    else:
+        selected = select_analysis_batches(batches, codeql_candidates, limit)
+        for batch in selected:
+            batch["selection_origin"] = "codeql_alert" if codeql_candidates else "coverage_fallback"
+        selection_manifest = {
+            "mode": "codeql_priority",
+            "requested_batches": limit,
+            "codeql_alert_batches": sum(item["selection_origin"] == "codeql_alert" for item in selected),
+            "blindspot_no_alert_batches": 0,
+            "coverage_fallback_batches": sum(item["selection_origin"] == "coverage_fallback" for item in selected),
+            "selected": [{"batch_id": item["batch_id"], "selection_origin": item["selection_origin"]} for item in selected],
+        }
+    write_json(run_dir / "selection_manifest.json", selection_manifest)
     codeql_batch_map = candidate_batch_ids(batches, codeql_candidates)
     for candidate in codeql_candidates:
         candidate["batch_ids"] = codeql_batch_map.get(str(candidate.get("local_id")), [])
@@ -672,7 +944,7 @@ def analyze_repository(repo: Path, output_root: Path, policy: dict[str, Any], ba
         "git_origin": origin, "expected_repository_url": expected_origin,
         "target_repository_match": target_match,
         "total_batches": len(batches), "selected_batches": [item["batch_id"] for item in selected],
-        "codeql": codeql_status,
+        "codeql": codeql_status, "selection": selection_manifest,
     }
     write_json(run_dir / "repo_manifest.json", manifest)
     for batch in selected:
@@ -725,8 +997,9 @@ def analyze_repository(repo: Path, output_root: Path, policy: dict[str, Any], ba
     v_env = validator.get("environment") or {}
     verifications: dict[str, dict[str, Any]] = {}
     max_validations = max(0, int(validator.get("max_validations", 10)))
-    ordered_candidates = diverse_priority(candidates)
-    verification_queue = ordered_candidates[:max_validations]
+    verification_queue = select_verification_queue(
+        candidates, max_validations, int(validator.get("blindspot_validation_slots", 0))
+    )
     failed_validator_executions = 0
     for candidate in verification_queue:
         prompt = claude_validation_prompt(candidate, line_context(repo, candidate))
@@ -743,10 +1016,14 @@ def analyze_repository(repo: Path, output_root: Path, policy: dict[str, Any], ba
     write_json(run_dir / "claude_verifications.json", {"verifications": list(verifications.values())})
     gate_result = fp_gate(repo, candidates, verifications, policy)
     write_json(run_dir / "fp_gate.json", gate_result)
+    dynamic_result, final_gate = run_repository_dynamic_validation(
+        repo, run_dir, candidates, gate_result, policy
+    )
     write_json(run_dir / "token_metrics.json", {"calls": metrics})
     write_token_savings(run_dir, files, selected, codeql_status, metrics, verification_queue)
     write_assignment_report(
-        run_dir, manifest, selected, agent_results, candidates, gate_result, metrics, codeql_status
+        run_dir, manifest, selected, agent_results, candidates, final_gate, metrics, codeql_status,
+        dynamic_result,
     )
     successful_pairs = {
         (item["role"], item["batch_id"]) for item in agent_results if item.get("response")
@@ -769,6 +1046,17 @@ def analyze_repository(repo: Path, output_root: Path, policy: dict[str, Any], ba
         and failed_validator_executions == 0
         and (not codeql_status.get("required") or codeql_status.get("executed"))
     )
+    dynamic_cfg = policy.get("dynamic", {})
+    dynamic_required = bool(dynamic_cfg.get("required_for_hold", False))
+    dynamic_ready = (
+        not dynamic_required
+        or dynamic_result.get("requested_candidates", 0) == 0
+        or (
+            dynamic_result.get("mode") == "execute"
+            and dynamic_result.get("executed_candidates", 0) == dynamic_result.get("requested_candidates", 0)
+            and all(item.get("status") != "error" for item in dynamic_result.get("results", []))
+        )
+    )
     compliance = {
         "multi_agent_executions": len(agent_results),
         "distinct_primary_roles": distinct_roles,
@@ -785,8 +1073,14 @@ def analyze_repository(repo: Path, output_root: Path, policy: dict[str, Any], ba
         "codeql_executed": codeql_status.get("executed", False),
         "codeql_candidates": codeql_status.get("candidate_count", 0),
         "target_repository_match": target_match,
+        "dynamic_required_for_hold": dynamic_required,
+        "dynamic_requested_candidates": dynamic_result.get("requested_candidates", 0),
+        "dynamic_executed_candidates": dynamic_result.get("executed_candidates", 0),
+        "dynamic_reproduced_candidates": dynamic_result.get("reproduced_candidates", 0),
+        "dynamic_target_confirmed_candidates": dynamic_result.get("target_confirmed_candidates", 0),
+        "dynamic_ready": dynamic_ready,
         "structural_ready": structural_ready,
-        "assignment_ready": structural_ready and real_claude and target_match
+        "assignment_ready": structural_ready and real_claude and target_match and dynamic_ready
     }
     write_json(run_dir / "assignment_compliance.json", compliance)
     return run_dir

@@ -1,0 +1,15 @@
+{
+  "mode": "execute",
+  "selection_policy": "hold_only_then_primary_agent_consensus",
+  "items": [
+    {
+      "candidate_id": "CAND-0056",
+      "primary_detector_count": 3,
+      "priority_score": 2.3,
+      "batch_ids": [
+        "BLINDSPOT-002"
+      ],
+      "title": "Redundant application of in->offset causes out-of-bounds read during AC3 byte-swap copy"
+    }
+  ]
+}
