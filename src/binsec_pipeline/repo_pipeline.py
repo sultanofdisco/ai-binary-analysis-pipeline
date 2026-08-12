@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .blindspot import extract_functions, function_batch, public_function, select_blindspot_functions
 from .codeql import run_codeql
 from .core import clamp_number, parse_json_response, write_json
 from .repo_prompts import AGENT_ROLES, analysis_prompt, claude_validation_prompt
@@ -181,6 +182,23 @@ def diverse_priority(candidates: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return first_by_family + remainder
 
 
+def select_verification_queue(
+    candidates: list[dict[str, Any]], max_validations: int, blindspot_slots: int = 0,
+) -> list[dict[str, Any]]:
+    """Reserve validation capacity for findings from CodeQL-no-alert batches."""
+    if max_validations <= 0:
+        return []
+    ordered = diverse_priority(candidates)
+    blindspot = [
+        item for item in ordered
+        if any(str(batch_id).startswith("BLINDSPOT-") for batch_id in item.get("batch_ids", []))
+    ]
+    selected = blindspot[:min(max(0, blindspot_slots), max_validations)]
+    selected_ids = {id(item) for item in selected}
+    selected.extend(item for item in ordered if id(item) not in selected_ids)
+    return selected[:max_validations]
+
+
 def select_analysis_batches(
     batches: list[dict[str, Any]], codeql_candidates: list[dict[str, Any]], limit: int
 ) -> list[dict[str, Any]]:
@@ -200,6 +218,64 @@ def select_analysis_batches(
             selected_ids.append(batch["batch_id"])
     by_id = {batch["batch_id"]: batch for batch in batches}
     return [by_id[item] for item in selected_ids if item in by_id]
+
+
+def select_hybrid_analysis_batches(
+    repo: Path, files: list[Path], batches: list[dict[str, Any]],
+    codeql_candidates: list[dict[str, Any]], observed_codeql_candidates: list[dict[str, Any]],
+    policy: dict[str, Any], limit: int,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
+    """Mix alert-led review with deterministic CodeQL-no-alert function review."""
+    cfg = policy.get("selection", {})
+    codeql_count = min(max(0, int(cfg.get("codeql_batches", 1))), limit)
+    blindspot_count = min(max(0, int(cfg.get("blindspot_batches", limit - codeql_count))), limit - codeql_count)
+    codeql_selected = select_analysis_batches(batches, codeql_candidates, codeql_count)
+    for batch in codeql_selected:
+        batch["selection_origin"] = "codeql_alert"
+
+    excluded_ranges = {
+        (segment["file"], int(segment["start_line"]), int(segment["end_line"]))
+        for batch in codeql_selected for segment in batch["files"]
+    }
+    functions = extract_functions(repo, files, observed_codeql_candidates)
+    chosen_functions = select_blindspot_functions(
+        functions, blindspot_count,
+        max_chars=int(policy.get("repository", {}).get("batch_max_chars", 60000)),
+        min_score=int(cfg.get("blindspot_min_score", 6)),
+        excluded_ranges=excluded_ranges,
+    )
+    blindspot_batches = [function_batch(record, index) for index, record in enumerate(chosen_functions, 1)]
+    selected = [*codeql_selected, *blindspot_batches]
+
+    # If a small repository has too few scored functions, preserve the requested
+    # execution count with ordinary batches and make the fallback explicit.
+    selected_ids = {item["batch_id"] for item in selected}
+    for batch in batches:
+        if len(selected) >= limit:
+            break
+        if batch["batch_id"] in selected_ids:
+            continue
+        batch["selection_origin"] = "coverage_fallback"
+        selected.append(batch)
+        selected_ids.add(batch["batch_id"])
+
+    manifest = {
+        "mode": "hybrid_blindspot",
+        "requested_batches": limit,
+        "codeql_alert_batches": sum(item.get("selection_origin") == "codeql_alert" for item in selected),
+        "blindspot_no_alert_batches": sum(item.get("selection_origin") == "blindspot_no_codeql_alert" for item in selected),
+        "coverage_fallback_batches": sum(item.get("selection_origin") == "coverage_fallback" for item in selected),
+        "functions_extracted": len(functions),
+        "functions_touched_by_observed_codeql_alerts": sum(bool(item["codeql_touched"]) for item in functions),
+        "observed_codeql_alerts": len(observed_codeql_candidates),
+        "selected": [{
+            "batch_id": item["batch_id"],
+            "selection_origin": item.get("selection_origin", "unknown"),
+            "blindspot_score": item.get("blindspot_score"),
+            "functions": item.get("functions", []),
+        } for item in selected],
+    }
+    return selected, functions, manifest
 
 
 def invoke_runner(
@@ -547,6 +623,11 @@ def write_assignment_report(
         f"- Reported batches: {len(set(item['batch_id'] for item in agents))}",
         f"- CodeQL: available `{codeql_status.get('available')}`, executed `{codeql_status.get('executed')}`, candidates `{codeql_status.get('candidate_count', 0)}`",
         f"- Agent executions: {len(agents)}", f"- FP gate: `{json.dumps(gate['counts'])}`", "",
+        "## Batch Selection Strategy", "",
+        f"- Mode: `{(manifest.get('selection') or {}).get('mode', 'codeql_priority')}`",
+        f"- CodeQL-alert batches: `{(manifest.get('selection') or {}).get('codeql_alert_batches', len(batches))}`",
+        f"- CodeQL-no-alert BlindSpot batches: `{(manifest.get('selection') or {}).get('blindspot_no_alert_batches', 0)}`",
+        "- BlindSpot selection is deterministic and consumes no LLM ranking tokens.", "",
         "## Agent Roles", ""
     ]
     for role, description in AGENT_ROLES.items():
@@ -579,7 +660,7 @@ def write_assignment_report(
         "|---:|---:|---:|---:|---:|",
         f"| {codeql_status.get('raw_candidate_count', 0)} | {codeql_status.get('candidate_count', 0)} | "
         f"{origin_counts['codeql_only']} | {origin_counts['llm_gap_only']} | {origin_counts['correlated']} |", "",
-        "CodeQL handles structural whole-repository detection. The LLM agents review only semantic gaps, while Claude validates the highest-priority merged evidence packets.", "",
+        "CodeQL handles structural whole-repository detection. The LLM agents review semantic gaps, while Claude uses a stratified queue that reserves validation slots for CodeQL-no-alert BlindSpot findings.", "",
     ])
     candidate_map = {item["candidate_id"]: item for item in candidates}
     lines.extend([
@@ -632,7 +713,7 @@ def write_assignment_report(
         "## Token-Saving Design", "",
         "- CodeQL performs whole-repository structural analysis before any LLM review.",
         "- Semantic-gap agents avoid broad rediscovery of CodeQL `verify_only` categories.",
-        "- CodeQL-hit batches are prioritized; fixed-size batches preserve the assignment evidence requirement.",
+        "- One alert-led batch preserves SAST verification while deterministic BlindSpotScore selects CodeQL-no-alert functions without an extra LLM call.",
         "- Claude receives only candidate-centered source/sink windows.",
         "- Prompt-hash cache avoids paying for unchanged batches.",
         "- Deterministic evidence checks reject malformed candidates before Claude calls.", "",
@@ -642,7 +723,7 @@ def write_assignment_report(
         "## False-Positive Controls", "",
         "Candidate locations and excerpts are checked against disk, independent detectors are counted, Claude performs contradiction-first review, and only deterministic gate decisions are accepted.", "",
         "## Limitations", "",
-        "This run covers the three assignment batches listed above, not every source batch in the repository.",
+        "This run covers the three assignment batches listed above, not every function or source batch in the repository.",
         "A static `pass` remains a candidate for authorized dynamic reproduction; it is not proof of exploitability by itself.",
         "Token counts are deterministic character-based estimates and may differ from provider billing.", ""
     ])
@@ -660,7 +741,38 @@ def analyze_repository(repo: Path, output_root: Path, policy: dict[str, Any], ba
     batches = make_batches(repo, files, policy)
     required = int(policy.get("repository", {}).get("required_batch_results", 3))
     codeql_candidates, codeql_status, coverage = run_codeql(repo, run_dir, policy)
-    selected = select_analysis_batches(batches, codeql_candidates, batch_limit or required)
+    observed_codeql_candidates = list(codeql_candidates)
+    suppressed_path = run_dir / "codeql" / "suppressed_candidates.json"
+    if suppressed_path.is_file():
+        suppressed = json.loads(suppressed_path.read_text(encoding="utf-8")).get("items", [])
+        observed_codeql_candidates.extend(item["candidate"] for item in suppressed if item.get("candidate"))
+    limit = batch_limit or required
+    selection_mode = str(policy.get("selection", {}).get("mode", "codeql_priority"))
+    if selection_mode == "hybrid_blindspot":
+        selected, functions, selection_manifest = select_hybrid_analysis_batches(
+            repo, files, batches, codeql_candidates, observed_codeql_candidates, policy, limit
+        )
+        write_json(run_dir / "function_index.json", {"functions": [public_function(item) for item in functions]})
+        write_json(run_dir / "blindspot_scores.json", {
+            "functions": [
+                public_function(item) for item in sorted(
+                    functions, key=lambda value: (-int(value["blindspot_score"]), value["function_id"])
+                )
+            ]
+        })
+    else:
+        selected = select_analysis_batches(batches, codeql_candidates, limit)
+        for batch in selected:
+            batch["selection_origin"] = "codeql_alert" if codeql_candidates else "coverage_fallback"
+        selection_manifest = {
+            "mode": "codeql_priority",
+            "requested_batches": limit,
+            "codeql_alert_batches": sum(item["selection_origin"] == "codeql_alert" for item in selected),
+            "blindspot_no_alert_batches": 0,
+            "coverage_fallback_batches": sum(item["selection_origin"] == "coverage_fallback" for item in selected),
+            "selected": [{"batch_id": item["batch_id"], "selection_origin": item["selection_origin"]} for item in selected],
+        }
+    write_json(run_dir / "selection_manifest.json", selection_manifest)
     codeql_batch_map = candidate_batch_ids(batches, codeql_candidates)
     for candidate in codeql_candidates:
         candidate["batch_ids"] = codeql_batch_map.get(str(candidate.get("local_id")), [])
@@ -672,7 +784,7 @@ def analyze_repository(repo: Path, output_root: Path, policy: dict[str, Any], ba
         "git_origin": origin, "expected_repository_url": expected_origin,
         "target_repository_match": target_match,
         "total_batches": len(batches), "selected_batches": [item["batch_id"] for item in selected],
-        "codeql": codeql_status,
+        "codeql": codeql_status, "selection": selection_manifest,
     }
     write_json(run_dir / "repo_manifest.json", manifest)
     for batch in selected:
@@ -725,8 +837,9 @@ def analyze_repository(repo: Path, output_root: Path, policy: dict[str, Any], ba
     v_env = validator.get("environment") or {}
     verifications: dict[str, dict[str, Any]] = {}
     max_validations = max(0, int(validator.get("max_validations", 10)))
-    ordered_candidates = diverse_priority(candidates)
-    verification_queue = ordered_candidates[:max_validations]
+    verification_queue = select_verification_queue(
+        candidates, max_validations, int(validator.get("blindspot_validation_slots", 0))
+    )
     failed_validator_executions = 0
     for candidate in verification_queue:
         prompt = claude_validation_prompt(candidate, line_context(repo, candidate))

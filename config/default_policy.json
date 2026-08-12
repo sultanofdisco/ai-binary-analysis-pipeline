@@ -46,6 +46,9 @@
     "max_candidates_per_rule": 12,
     "exclude_path_segments": ["test", "tests", "test_apps", "examples"]
   },
+  "selection": {
+    "mode": "codeql_priority"
+  },
   "multi_agent": {
     "primary_runner": {
       "command": [],

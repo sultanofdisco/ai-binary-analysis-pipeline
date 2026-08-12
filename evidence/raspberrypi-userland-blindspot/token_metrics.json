@@ -1,0 +1,118 @@
+{
+  "calls": [
+    {
+      "role": "state_authorization_gap",
+      "batch_id": "BATCH-159",
+      "cached": true,
+      "prompt_sha256": "ae711d4e020782ea737caa7342acae4867343e8a4a3042b324dd5e5c4081eaa0",
+      "estimated_input_tokens": 5022,
+      "estimated_output_tokens": 501
+    },
+    {
+      "role": "resource_error_gap",
+      "batch_id": "BATCH-159",
+      "cached": true,
+      "prompt_sha256": "8e2edbdd7780576d4fc2ce03efd43c7880c255a9493d8592c6af1453a01f90e2",
+      "estimated_input_tokens": 5003,
+      "estimated_output_tokens": 386
+    },
+    {
+      "role": "parser_protocol_gap",
+      "batch_id": "BATCH-159",
+      "cached": true,
+      "prompt_sha256": "2b7335bd606da5b86ed3e646ffa9e59f92fd80c102755a31820cbd67abc7177b",
+      "estimated_input_tokens": 5006,
+      "estimated_output_tokens": 1442
+    },
+    {
+      "role": "state_authorization_gap",
+      "batch_id": "BLINDSPOT-001",
+      "cached": true,
+      "prompt_sha256": "fa1ee9d208288970d161a84adccf869d6846b49e7d7e696c53152749179eb333",
+      "estimated_input_tokens": 4121,
+      "estimated_output_tokens": 1118
+    },
+    {
+      "role": "resource_error_gap",
+      "batch_id": "BLINDSPOT-001",
+      "cached": true,
+      "prompt_sha256": "82cb7f9c8444258c136f49d2d97560f4daa6d2e244ab694cb6d0cae877c947f9",
+      "estimated_input_tokens": 4102,
+      "estimated_output_tokens": 432
+    },
+    {
+      "role": "parser_protocol_gap",
+      "batch_id": "BLINDSPOT-001",
+      "cached": true,
+      "prompt_sha256": "af6e56d6b47a99dd7f85a9020ffedc6cabb9ba8b81695ba4e5f1b1d114558aa9",
+      "estimated_input_tokens": 4105,
+      "estimated_output_tokens": 1981
+    },
+    {
+      "role": "state_authorization_gap",
+      "batch_id": "BLINDSPOT-002",
+      "cached": true,
+      "prompt_sha256": "5c946b4a577e82c9058beb6ddd4be7eea607218bc40666934d8b1292fe1917a7",
+      "estimated_input_tokens": 3850,
+      "estimated_output_tokens": 2431
+    },
+    {
+      "role": "resource_error_gap",
+      "batch_id": "BLINDSPOT-002",
+      "cached": true,
+      "prompt_sha256": "f8299f16adf90334d9c547f20cdef46f2b2a4698149a133f5c903c2debd8bc83",
+      "estimated_input_tokens": 3831,
+      "estimated_output_tokens": 1087
+    },
+    {
+      "role": "parser_protocol_gap",
+      "batch_id": "BLINDSPOT-002",
+      "cached": true,
+      "prompt_sha256": "68fae137061da191ab8bb1f4b3d1d3a72973e5fe7751a92c4ddf779d79fe4048",
+      "estimated_input_tokens": 3834,
+      "estimated_output_tokens": 1995
+    },
+    {
+      "role": "claude_false_positive_validator",
+      "candidate_id": "CAND-0056",
+      "cached": false,
+      "prompt_sha256": "4e67157f454c0ec240bb7ab182b63d576a52a280f9cce67f33574ebc5dd40c8b",
+      "exit_code": 0,
+      "estimated_input_tokens": 2955,
+      "estimated_output_tokens": 782
+    },
+    {
+      "role": "claude_false_positive_validator",
+      "candidate_id": "CAND-0053",
+      "cached": false,
+      "prompt_sha256": "990f1610c8026e9204fc123ea52ad0fcf009ea23f3017ac2f0007f4dee8f98b0",
+      "exit_code": 0,
+      "estimated_input_tokens": 2821,
+      "estimated_output_tokens": 947
+    },
+    {
+      "role": "claude_false_positive_validator",
+      "candidate_id": "CAND-0001",
+      "cached": true,
+      "prompt_sha256": "558ae9a5f763c5fc27b45855067a8e490c33c2ef1ed64e07a3de4b661b6faca6",
+      "estimated_input_tokens": 1736,
+      "estimated_output_tokens": 597
+    },
+    {
+      "role": "claude_false_positive_validator",
+      "candidate_id": "CAND-0002",
+      "cached": true,
+      "prompt_sha256": "6a1f372eb6039cb6dcdd7ecaceb4bb85333a4f99ddd8bb9a4f2bc8ab74253d28",
+      "estimated_input_tokens": 1947,
+      "estimated_output_tokens": 783
+    },
+    {
+      "role": "claude_false_positive_validator",
+      "candidate_id": "CAND-0014",
+      "cached": true,
+      "prompt_sha256": "e1baf1bc879ea4c3caf3826fadbf072c2a60df92a1e6396aeb11de5816fc6e50",
+      "estimated_input_tokens": 1703,
+      "estimated_output_tokens": 816
+    }
+  ]
+}

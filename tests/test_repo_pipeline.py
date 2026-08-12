@@ -9,11 +9,75 @@ from pathlib import Path
 from binsec_pipeline.codeql import sarif_to_candidates
 from binsec_pipeline.repo_pipeline import (
     analyze_repository, fp_gate, local_evidence_checks, make_batches,
-    select_analysis_batches,
+    select_analysis_batches, select_hybrid_analysis_batches, select_verification_queue,
 )
+from binsec_pipeline.blindspot import extract_functions
 
 
 class MultiAgentRepositoryTests(unittest.TestCase):
+    def test_validation_queue_reserves_blindspot_slots(self) -> None:
+        candidates = [
+            {"candidate_id": "CODEQL-HIGH", "priority_score": 10, "category": "memory", "batch_ids": []},
+            {"candidate_id": "CODEQL-MID", "priority_score": 9, "category": "integer", "batch_ids": []},
+            {"candidate_id": "BLIND-A", "priority_score": 3, "category": "parser", "batch_ids": ["BLINDSPOT-001"]},
+            {"candidate_id": "BLIND-B", "priority_score": 2, "category": "state", "batch_ids": ["BLINDSPOT-002"]},
+        ]
+        queue = select_verification_queue(candidates, 3, blindspot_slots=2)
+        self.assertEqual([item["candidate_id"] for item in queue[:2]], ["BLIND-A", "BLIND-B"])
+        self.assertEqual(queue[2]["candidate_id"], "CODEQL-HIGH")
+
+    def test_blindspot_extraction_marks_observed_codeql_function(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            source = repo / "parser.c"
+            source.write_text(
+                "int alerted(char *p, int len) { return p[len]; }\n"
+                "int parse_frame(char *p, int length, int count) {\n"
+                "  int status = read(0, p, length);\n"
+                "  while (count--) { if (length > 0) length--; }\n"
+                "  return 0;\n}\n",
+                encoding="utf-8",
+            )
+            alerts = [{"sink": {"file": "parser.c", "line": 1}, "source": {"file": "parser.c", "line": 1}}]
+            functions = extract_functions(repo, [source], alerts)
+            by_name = {item["name"]: item for item in functions}
+            self.assertTrue(by_name["alerted"]["codeql_touched"])
+            self.assertFalse(by_name["parse_frame"]["codeql_touched"])
+            self.assertGreaterEqual(by_name["parse_frame"]["blindspot_score"], 6)
+
+    def test_hybrid_selection_adds_no_alert_functions(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            files = []
+            for name in ("alerted.c", "parse.c", "resource.c"):
+                path = repo / name
+                path.write_text(
+                    ("int alerted(char *p, int len) { return p[len]; }\n" if name == "alerted.c" else "")
+                    + f"int parse_{name.replace('.', '_')}(char *p, int length, int count) {{\n"
+                    "  int status = read(0, p, length);\n"
+                    "  while (count--) { if (length > 0) length--; }\n"
+                    "  return 0;\n}\n",
+                    encoding="utf-8",
+                )
+                files.append(path)
+            batches = make_batches(repo, files, {"repository": {"batch_max_chars": 250}})
+            alert = {
+                "local_id": "CODEQL-0001", "category": "test", "severity_score": 8,
+                "confidence_score": .8, "source": {"file": "alerted.c", "line": 1},
+                "sink": {"file": "alerted.c", "line": 1}, "evidence": [],
+            }
+            policy = {
+                "repository": {"batch_max_chars": 1000},
+                "selection": {"codeql_batches": 1, "blindspot_batches": 2, "blindspot_min_score": 6},
+            }
+            selected, _, manifest = select_hybrid_analysis_batches(
+                repo, files, batches, [alert], [alert], policy, 3
+            )
+            self.assertEqual([item["selection_origin"] for item in selected].count("codeql_alert"), 1)
+            self.assertEqual([item["selection_origin"] for item in selected].count("blindspot_no_codeql_alert"), 2)
+            self.assertTrue(all(not item["codeql_touched"] for batch in selected[1:] for item in batch["functions"]))
+            self.assertEqual(manifest["blindspot_no_alert_batches"], 2)
+
     def test_high_precision_codeql_plus_claude_can_pass_without_duplicate_llm_detection(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             repo = Path(directory)

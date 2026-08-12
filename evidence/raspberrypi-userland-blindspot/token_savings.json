@@ -1,0 +1,18 @@
+{
+  "full_repository_source_chars": 8830394,
+  "estimated_full_repository_tokens_once": 2207599,
+  "selected_unique_batch_chars": 29097,
+  "selected_batch_fraction": 0.003295,
+  "llm_calls": 14,
+  "estimated_llm_input_tokens": 50036,
+  "estimated_llm_output_tokens": 15298,
+  "codeql_raw_candidates": 92,
+  "codeql_after_deterministic_triage": 51,
+  "claude_validated_candidates": 5,
+  "candidate_validation_avoidance_ratio": 0.9457,
+  "notes": [
+    "CodeQL repository analysis consumes no LLM tokens.",
+    "Token estimates use a deterministic four-characters-per-token approximation.",
+    "Deferred candidates remain manual_review; they are not silently accepted or rejected."
+  ]
+}
