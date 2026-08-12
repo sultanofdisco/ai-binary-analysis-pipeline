@@ -5,6 +5,7 @@ CodeQL의 전역 정적 분석과 LLM의 의미론적 분석을 분리한 증거
 - GitHub: https://github.com/sultanofdisco/ai-binary-analysis-pipeline
 - 검증 대상: https://github.com/raspberrypi/userland
 - 실제 실행 요약: [`docs/RASPBERRYPI_USERLAND_RESULTS.md`](docs/RASPBERRYPI_USERLAND_RESULTS.md)
+- 다른 SAST와의 실측 비교: [`docs/TOOL_COMPARISON.md`](docs/TOOL_COMPARISON.md)
 - 선별 실행 증적: [`evidence/raspberrypi-userland`](evidence/raspberrypi-userland)
 
 ## 저장소 분석 경로

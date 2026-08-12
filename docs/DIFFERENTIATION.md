@@ -4,6 +4,8 @@
 
 이 파이프라인은 LLM이 저장소 전체를 처음부터 읽는 구조가 아니다. CodeQL이 쿼리로 잘 찾는 취약점을 먼저 담당하고, LLM 멀티에이전트는 SAST의 의미적 사각지대를 조사한다. 두 결과는 독립적으로 생성된 뒤 코드 위치와 취약점 유형을 기준으로 상관 분석된다.
 
+Raspberry Pi `userland`에서 수행한 Flawfinder·CodeQL·LLM-gap 실측 비교는 [`TOOL_COMPARISON.md`](TOOL_COMPARISON.md)에 있다.
+
 ## False-positive 저감 사다리
 
 1. CodeQL 결과를 precision, 제외 경로, 규칙별 상한으로 선별한다.
@@ -27,4 +29,3 @@
 - CodeQL `build-mode: none`은 빠르지만 플랫폼별 매크로와 실제 빌드 구성이 완전히 반영되지 않을 수 있다.
 - Claude 승인도 실제 악용 가능성을 확정하지 않는다.
 - 제보 전에는 재현 가능한 동적 증거, 영향 범위, 버전 확인과 사람의 최종 검토가 필요하다.
-
