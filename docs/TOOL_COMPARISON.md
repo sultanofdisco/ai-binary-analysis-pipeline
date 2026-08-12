@@ -73,4 +73,3 @@ python scripts/compare_sast_results.py `
 ```
 
 구조화된 실측 값은 `evidence/raspberrypi-userland/tool_comparison.json`에 보존한다.
-
