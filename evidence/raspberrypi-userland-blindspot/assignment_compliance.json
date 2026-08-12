@@ -22,6 +22,12 @@
   "codeql_executed": true,
   "codeql_candidates": 51,
   "target_repository_match": true,
+  "dynamic_required_for_hold": true,
+  "dynamic_requested_candidates": 1,
+  "dynamic_executed_candidates": 1,
+  "dynamic_reproduced_candidates": 1,
+  "dynamic_target_confirmed_candidates": 0,
+  "dynamic_ready": true,
   "structural_ready": true,
   "assignment_ready": true
 }

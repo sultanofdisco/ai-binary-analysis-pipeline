@@ -1,7 +1,7 @@
 {
   "repository": "<local-workspace>/work/userland",
   "source_file_count": 654,
-  "generated_at": "2026-08-12T20:25:17.420019+00:00",
+  "generated_at": "2026-08-12T20:40:33.740996+00:00",
   "git_origin": "https://github.com/raspberrypi/userland.git",
   "expected_repository_url": "https://github.com/raspberrypi/userland",
   "target_repository_match": true,

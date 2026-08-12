@@ -5,7 +5,7 @@
   "selected_batch_fraction": 0.003295,
   "llm_calls": 14,
   "estimated_llm_input_tokens": 50036,
-  "estimated_llm_output_tokens": 15298,
+  "estimated_llm_output_tokens": 15334,
   "codeql_raw_candidates": 92,
   "codeql_after_deterministic_triage": 51,
   "claude_validated_candidates": 5,

@@ -1,0 +1,36 @@
+{
+  "mode": "execute",
+  "requested_candidates": 1,
+  "results": [
+    {
+      "status": "reproduced",
+      "scope": "isolated_harness",
+      "sanitizer": "address",
+      "backend": "wsl",
+      "sanitizer_evidence": true,
+      "summary": "ASan reproduced an out-of-bounds read when a valid non-zero buffer offset is applied twice",
+      "preconditions": {
+        "alloc_size": 8,
+        "offset": 4,
+        "length": 4,
+        "offset_plus_length_valid": true
+      },
+      "evidence": [
+        {
+          "kind": "asan",
+          "exit_code": 1,
+          "excerpt": "=================================================================\n==18318==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x768a5b300029 at pc 0x581e7c781c1f bp 0x7fff3a656b70 sp 0x7fff3a656b68\nREAD of size 1 at 0x768a5b300029 thread T0\n    #0 0x581e7c781c1e in main (<temporary-harness>/spdif_offset_harness+0x115c1e) (BuildId: 914013bb64db64952d175d8cb699c464e1be3ba6)\n    #1 0x7a8a5d62a600 in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:59:16\n    #2 0x7a8a5d62a717 in __libc_start_main csu/../csu/libc-start.c:360:3\n    #3 0x581e7c698364 in _start (<temporary-harness>/spdif_offset_harness+0x2c364) (BuildId: 914013bb64db64952d175d8cb699c464e1be3ba6)\n\nAddress 0x768a5b300029 is located in stack of thread T0 at offset 41 in frame\n    #0 0x581e7c781abf in main (<temporary-harness>/spdif_offset_harness+0x115abf) (BuildId: 914013bb64db64952d175d8cb699c464e1be3ba6)\n\n  This frame has 1 object(s):\n    [32, 40) 'data' <== Memory access at offset 41 overflows this variable\nHINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork\n      (longjmp and C++ exceptions *are* supported)\nSUMMARY: AddressSanitizer: stack-buffer-overflow (<temporary-harness>/spdif_offset_harness+0x115c1e) (BuildId: 914013bb64db64952d175d8cb699c464e1be3ba6) in main\nShadow bytes around the buggy address:\n  0x768a5b2ffd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x768a5b2ffe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x768a5b2ffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x768a5b2fff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x768a5b2fff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>0x768a5b300000: f1 f1 f1 f1 00[f3]f3 f3 00 00 00 00 00 00 00 00\n  0x768a5b300080: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x768a5b300100: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x768a5b300180: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x768a5b300200: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x768a5b300280: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==18318==ABORTING"
+        }
+      ],
+      "limitations": [
+        "isolated arithmetic reproduction; the Raspberry Pi target function was not linked or executed",
+        "a real producer path delivering non-zero MMAL_BUFFER_HEADER_T.offset remains to be proven"
+      ],
+      "candidate_id": "CAND-0056"
+    }
+  ],
+  "warnings": [],
+  "executed_candidates": 1,
+  "reproduced_candidates": 1,
+  "target_confirmed_candidates": 0
+}

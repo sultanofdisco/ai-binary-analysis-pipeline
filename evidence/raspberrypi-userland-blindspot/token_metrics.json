@@ -75,20 +75,18 @@
     {
       "role": "claude_false_positive_validator",
       "candidate_id": "CAND-0056",
-      "cached": false,
+      "cached": true,
       "prompt_sha256": "4e67157f454c0ec240bb7ab182b63d576a52a280f9cce67f33574ebc5dd40c8b",
-      "exit_code": 0,
       "estimated_input_tokens": 2955,
-      "estimated_output_tokens": 782
+      "estimated_output_tokens": 800
     },
     {
       "role": "claude_false_positive_validator",
       "candidate_id": "CAND-0053",
-      "cached": false,
+      "cached": true,
       "prompt_sha256": "990f1610c8026e9204fc123ea52ad0fcf009ea23f3017ac2f0007f4dee8f98b0",
-      "exit_code": 0,
       "estimated_input_tokens": 2821,
-      "estimated_output_tokens": 947
+      "estimated_output_tokens": 965
     },
     {
       "role": "claude_false_positive_validator",

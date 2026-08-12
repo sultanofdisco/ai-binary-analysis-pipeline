@@ -1,0 +1,921 @@
+{
+  "decisions": [
+    {
+      "candidate_id": "CAND-0001",
+      "decision": "reject",
+      "reasons": [
+        "Claude found that the claimed source is not attacker-controlled"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": {
+        "provider": "anthropic",
+        "model": "sonnet",
+        "candidate_id": "CAND-0001",
+        "verdict": "reject",
+        "confidence": 0.75,
+        "evidence_location_valid": true,
+        "source_attacker_controlled": false,
+        "sink_security_sensitive": false,
+        "path_reachable": true,
+        "guards_or_sanitizers": [
+          "Earlier guard at line 237 returns 0 if arg2 is NULL when the command requires parameters, preventing a NULL-pointer sscanf call",
+          "sscanf's EOF branch only diverges from the intended '0 matches' branch when arg2 is an empty/immediately-unparsable string, a narrow edge case"
+        ],
+        "false_positive_reasons": [
+          "Source is a local command-line argument (arg2) to the raspicam CLI utility, supplied by the same user invoking the tool — not a value crossing an attacker/victim trust boundary",
+          "Sink is a plain struct field write (previewWindow.x/y/width/height) and a boolean flag (wantFullScreenPreview); at worst this yields an incorrect preview window default (e.g. 0,0,0,0 instead of full-screen), a reliability/UX bug, not memory corruption, injection, or privilege escalation",
+          "CWE-253 (incorrectly checked return value) here maps to a benign logic bug rather than an exploitable vulnerability; the assigned CodeQL security_severity 7.5 is not supported by the actual blast radius shown in this snippet"
+        ],
+        "missing_proof": [
+          "No evidence that previewWindow.x/y/width/height being left at stale/zero values leads to any memory-unsafe or privilege-relevant downstream use elsewhere in the codebase",
+          "No evidence that arg2 can be attacker-supplied in any deployment scenario other than direct local CLI invocation by the operator"
+        ],
+        "reasoning_summary": "The cited line and excerpt match the supplied context exactly, and the CodeQL pattern (sscanf return checked only against 0, ignoring possible EOF/-1) is technically present and reachable when arg2 is an empty string. However, this is a local CLI argument-parsing routine for the raspicam preview-window option; the 'source' is not attacker-controlled in any meaningful trust-boundary sense (it's supplied by whoever runs the tool), and the 'sink' is a non-sensitive struct field assignment whose worst-case effect is an incorrect default preview window geometry — a reliability bug, not a security vulnerability. Rejecting as a low-relevance CWE-253 finding rather than a genuine security issue."
+      }
+    },
+    {
+      "candidate_id": "CAND-0002",
+      "decision": "reject",
+      "reasons": [
+        "Claude found that the claimed sink is not security-sensitive"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": {
+        "provider": "anthropic",
+        "model": "sonnet",
+        "candidate_id": "CAND-0002",
+        "verdict": "needs_more_context",
+        "confidence": 0.35,
+        "evidence_location_valid": true,
+        "source_attacker_controlled": true,
+        "sink_security_sensitive": false,
+        "path_reachable": true,
+        "guards_or_sanitizers": [],
+        "false_positive_reasons": [
+          "The multiplication result is only accumulated into state->duration, a timing/duration counter, not used in the shown code as a buffer size, allocation length, or array index, so the overflow (if it occurs) is not shown to produce a memory-unsafe outcome — it would likely manifest as an incorrect duration value, i.e. a correctness/reliability defect rather than a memory-safety vulnerability.",
+          "sample_duration and sample_duration_count values are bounded by whatever mp4_read_sample_table enforces when parsing STTS entries; no evidence in the supplied context proves the multiplicands can reach magnitudes that actually overflow 32-bit unsigned arithmetic in practice."
+        ],
+        "missing_proof": [
+          "Declared types of state->sample_duration, state->sample_duration_count, and state->duration (to confirm the 32-bit x 32-bit multiply is indeed widened only after computation, matching CodeQL's claim).",
+          "Any downstream consumer of state->duration (e.g. used as a buffer size, loop bound, seek offset, or memory allocation size) that would elevate this from a correctness bug to a genuine memory-safety/security sink.",
+          "Confirmation that mp4_read_sample_table does not already validate/clamp sample_duration or sample_duration_count against a sane maximum before this line executes.",
+          "Confirmation this container parser is exercised on untrusted/attacker-supplied MP4 files in the relevant deployment (typical for a media demuxer, but not shown in the supplied snippet)."
+        ],
+        "reasoning_summary": "Evidence location matches the supplied excerpt exactly (mp4_reader.c:1662, the STTS duration accumulation loop). The source values (sample_duration, sample_duration_count) are read from the MP4 sample table during file parsing, which is plausibly attacker-controlled if the parser processes untrusted media files — a reasonable but unconfirmed assumption since no caller/threat-model context is supplied. The core CWE-190 finding itself (32-bit multiply before widening to a larger duration accumulator) is a real, textbook overflow pattern and CodeQL's location/rule match is accurate. However, the sink here is a duration counter, not a pointer, size, or index computation; nothing in the supplied context shows the overflowed value later driving a memory-unsafe operation. Without visibility into how state->duration is subsequently used, or the exact integer types involved, this cannot be distinguished from a benign reliability bug (wrong duration timestamp) versus a genuinely exploitable integer overflow. No guards or sanitizers are visible in the surrounding code. Given the unproven security impact of the sink, this should be sent back for additional context (type definitions and downstream duration usage) rather than accepted or definitively rejected."
+      }
+    },
+    {
+      "candidate_id": "CAND-0003",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0004",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0005",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0006",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0007",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0008",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0009",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0010",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0011",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0012",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0013",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0014",
+      "decision": "reject",
+      "reasons": [
+        "Claude found that the claimed source is not attacker-controlled"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": {
+        "provider": "anthropic",
+        "model": "sonnet",
+        "candidate_id": "CAND-0014",
+        "verdict": "reject",
+        "confidence": 0.8,
+        "evidence_location_valid": true,
+        "source_attacker_controlled": false,
+        "sink_security_sensitive": false,
+        "path_reachable": true,
+        "guards_or_sanitizers": [
+          "The flagged expression IS the bounds check itself (p+oldlen < p, p+oldlen > end) guarding the subsequent memmove at line 63; it is not an unguarded dangerous sink.",
+          "fdt_splice_ additionally re-validates via a second check at line 59 (p < fdt || end-oldlen+newlen < fdt) and a size check at line 61 against fdt_totalsize before the memmove executes."
+        ],
+        "false_positive_reasons": [
+          "This is a single-location CodeQL 'problem' alert (source == sink, same line 57), not an actual attacker-controlled source flowing to a dangerous sink; it flags reliance on signed/pointer-overflow UB within a bounds-check expression, which is CWE-758 (reliance on undefined behavior), a reliability/code-quality concern rather than a demonstrated exploitable vulnerability.",
+          "The code is unmodified upstream dtc/libfdt fdt_splice_(), a decades-old, widely deployed pattern (Linux kernel, U-Boot, etc.) that has been extensively reviewed; there is no evidence in the supplied context of actual miscompilation on any real toolchain that would defeat the check.",
+          "No data-flow path or exploitation scenario is provided showing how an attacker-controlled oldlen/newlen combined with compiler optimization of the UB would actually bypass the bounds check and reach memmove with out-of-range pointers.",
+          "security_severity is reported as 2.1 (low), consistent with an informational/reliability finding rather than a high-severity memory-safety bug."
+        ],
+        "missing_proof": [
+          "No evidence that the target compiler/optimization flags actually eliminate or invert this overflow check (i.e., no proof of the UB being exploited in practice rather than theoretically).",
+          "No demonstration of an actual malicious oldlen/newlen value and call path (e.g., through fdt_splice_mem_rsv_ or fdt_splice_struct_/string callers) that would be attacker-controlled and would bypass all three checks (lines 57, 59, 61) to cause an out-of-bounds memmove.",
+          "No confirmation that fdt is parsing untrusted/attacker-supplied device tree blobs in this deployment context versus trusted firmware-embedded blobs."
+        ],
+        "reasoning_summary": "Evidence location matches the candidate. However, this CodeQL alert is a single-location 'reliance on pointer overflow' finding (CWE-758) about the bounds-check expression itself, not a genuine source-to-sink attacker-controlled data flow into a dangerous sink — the flagged line is the guard protecting the memmove, backed by two additional redundant checks (lines 59 and 61) before the memmove executes. The code is standard, long-reviewed upstream libfdt logic. No evidence is provided that the underlying UB is actually miscompiled to defeat the check on a real toolchain, nor a concrete attacker-controlled call path that bypasses all three guards. This is best characterized as a low-severity reliability/code-quality issue, not a security vulnerability, so it is rejected as a false positive for security-severity purposes."
+      }
+    },
+    {
+      "candidate_id": "CAND-0015",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0016",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0017",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0018",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0019",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0020",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0021",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0022",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0023",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0024",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0025",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0026",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0027",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0028",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0029",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0030",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0031",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0032",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0033",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0034",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0035",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0036",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0037",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0038",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0039",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0040",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0041",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0042",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0043",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0044",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0045",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0046",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0047",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0048",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0049",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0050",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0051",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0052",
+      "decision": "reject",
+      "reasons": [
+        "evidence excerpt mismatch: host_applications/linux/apps/raspicam/RaspiPreview.c:270",
+        "evidence excerpt mismatch: host_applications/linux/apps/raspicam/RaspiPreview.c:282",
+        "evidence excerpt mismatch: host_applications/linux/apps/raspicam/RaspiPreview.c:263"
+      ],
+      "local_evidence_checks": {
+        "passed": false,
+        "failures": [
+          "evidence excerpt mismatch: host_applications/linux/apps/raspicam/RaspiPreview.c:270",
+          "evidence excerpt mismatch: host_applications/linux/apps/raspicam/RaspiPreview.c:282",
+          "evidence excerpt mismatch: host_applications/linux/apps/raspicam/RaspiPreview.c:263"
+        ]
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0053",
+      "decision": "reject",
+      "reasons": [
+        "Claude found that the claimed sink is not security-sensitive"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": {
+        "provider": "anthropic",
+        "model": "sonnet",
+        "candidate_id": "CAND-0053",
+        "verdict": "needs_more_context",
+        "confidence": 0.25,
+        "evidence_location_valid": true,
+        "source_attacker_controlled": true,
+        "sink_security_sensitive": false,
+        "path_reachable": true,
+        "guards_or_sanitizers": [
+          "Per-track-index branch (line 1457-1462) and idx1-fallback branch (line 1463-1477) are mutually exclusive on whether any track has a stored index_offset, not on the trust flag itself — the asymmetry is structural, not an obvious oversight",
+          "idx1 index entries in the AVI RIFF format carry their own explicit per-entry keyframe flag (AVIIF_KEYFRAME) independent of chunk-ID (ckid) parsing, whereas AVIF_TRUSTCKTYPE specifically governs whether chunk-ID-derived (00db/00dc-style) keyframe inference is trustworthy; if the idx1 path in this codebase reads the explicit per-entry flag rather than inferring from ckid, the AVIF_TRUSTCKTYPE gate would not semantically apply to it at all, undermining the claimed parity between the two branches"
+        ],
+        "false_positive_reasons": [
+          "The cited sink (line 1476) is a capability bitmask assignment, not itself a security-sensitive operation; no evidence is supplied that any downstream code uses VC_CONTAINER_CAPS_DATA_HAS_KEYFRAME_FLAG to make a memory-safety or trust decision, so the actual security consequence is unproven",
+          "dwFlags (the claimed 'source') is never read or checked at the sink line — the finding is a logic-omission argument (absence of a check) rather than a demonstrated tainted-data-flow-to-sink, which is weaker than typical CWE-807 evidence and depends entirely on an assumed intended symmetry between the two branches",
+          "A plausible format-level explanation exists for the asymmetry (idx1 entries have explicit per-entry keyframe flags unrelated to ckid trust) that the candidate's own counter-evidence section did not rule out with in-repo evidence, only argued against via 'parallel structure' intuition"
+        ],
+        "missing_proof": [
+          "Definition and downstream usage of VC_CONTAINER_CAPS_DATA_HAS_KEYFRAME_FLAG to show it actually causes chunk-type-derived keyframe data to be trusted, and that this trust decision has a concrete security consequence (e.g., leads to memory corruption, incorrect security-relevant seek, or auth bypass) rather than merely a benign misclassification of keyframes",
+          "Whether the idx1-branch code path (elsewhere in avi_reader.c, not in this batch) interprets keyframe status via ckid chunk-type inference or via the idx1 entry's own explicit AVIIF_KEYFRAME bit — this determines whether AVIF_TRUSTCKTYPE is even semantically applicable to the idx1 path",
+          "Confirmation that the omission is not an intentional/spec-consistent design choice, e.g. via AVI format documentation or original codebase comments not present in the supplied context"
+        ],
+        "reasoning_summary": "Evidence locations and excerpts match the supplied context, and dwFlags is indeed read from an attacker-controlled AVI header with no validation before this function. However, the identified sink is merely a capability-bitmask field assignment; no evidence is provided that this capability flag is later used in a way that creates an actual security-sensitive trust decision, and the candidate's own missing_context section concedes this. Additionally, a plausible non-bug explanation exists: idx1 chunk entries in the AVI format carry an explicit per-entry keyframe flag independent of chunk-ID interpretation, whereas AVIF_TRUSTCKTYPE specifically concerns chunk-ID-based keyframe inference — meaning the two branches may legitimately have different trust requirements rather than an inconsistently-enforced check. Without downstream usage evidence and without ruling out this format-semantics explanation, the claim cannot be positively established."
+      }
+    },
+    {
+      "candidate_id": "CAND-0054",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0055",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0056",
+      "decision": "hold",
+      "reasons": [
+        "Whether any real caller/pipeline configuration delivers buffers with in->offset != 0 to this spdif component (e.g., a preceding splitter/passthrough that partially consumes buffers)",
+        "The relationship between alloc_size and offset+length for buffers on this port, to confirm the extra +offset read actually escapes the allocation rather than staying within already-allocated slack",
+        "Whether in->offset itself is influenced by attacker-controlled container/stream data or is purely an internal buffer-management artifact (affects whether this is attacker-triggerable vs. only latent-defect)",
+        "isolated harness reproduced the defect, but target reachability remains unproven"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 3,
+      "claude_verification": {
+        "candidate_id": "CAND-0056",
+        "provider": "anthropic",
+        "model": "sonnet",
+        "verdict": "needs_more_context",
+        "confidence": 0.45,
+        "evidence_location_valid": true,
+        "source_attacker_controlled": true,
+        "sink_security_sensitive": true,
+        "path_reachable": true,
+        "guards_or_sanitizers": [
+          "frame_size = MIN(in->length, spdif_frame_size-8)/2 bounds the loop trip count but does not bound the base index, so it does not neutralize the extra +in->offset term",
+          "AC3 sync-word check at lines 204-205 gates entry but is unrelated to the offset bug and doesn't constrain in->offset's value"
+        ],
+        "false_positive_reasons": [
+          "The bug is a functional no-op when in->offset == 0: in_data[offset+i*2+1] reduces to in_data[i*2+1], which is exactly the intended index, so the defect only becomes a real OOB read when a buffer with nonzero offset reaches this component",
+          "No context is supplied showing the upstream producer of 'in' buffers (mmal_queue_get) or whether it ever hands this component a buffer with offset != 0; this is asserted in the candidate's own preconditions/missing_context rather than demonstrated",
+          "No evidence on alloc_size vs. offset+length relationship is provided, so it's unproven the read would exceed the actual allocation rather than land in unused-but-allocated padding within the same buffer"
+        ],
+        "missing_proof": [
+          "Whether any real caller/pipeline configuration delivers buffers with in->offset != 0 to this spdif component (e.g., a preceding splitter/passthrough that partially consumes buffers)",
+          "The relationship between alloc_size and offset+length for buffers on this port, to confirm the extra +offset read actually escapes the allocation rather than staying within already-allocated slack",
+          "Whether in->offset itself is influenced by attacker-controlled container/stream data or is purely an internal buffer-management artifact (affects whether this is attacker-triggerable vs. only latent-defect)"
+        ],
+        "reasoning_summary": "The cited source and sink lines match the supplied code exactly, and the redundant `in->offset` addition inside the byte-swap loop (lines 249-250) is a genuine, verifiable inconsistency versus the established `in_data = in->data + in->offset` convention used everywhere else in the function, including the sibling memcpy branch at line 254. This is a real code defect. However, the vulnerability is conditionally inert: when in->offset == 0 (plausibly the common/default case for buffers on this port), the extra addition is a no-op and produces the same index as the correct code, so no OOB occurs. The candidate does not supply evidence that any actual pipeline configuration delivers nonzero-offset buffers to this component, nor evidence about alloc_size margins beyond offset+length. Given CWE-125/OOB-read sinks that feed data into an output buffer are security-sensitive (potential heap info disclosure into an S/PDIF frame), but the key precondition enabling exploitability (nonzero in->offset reaching this code) is asserted, not proven, from the given context. This does not meet the bar for accept, but the underlying logic flaw is concrete enough that reject is too strong."
+      },
+      "dynamic_validation": {
+        "status": "reproduced",
+        "scope": "isolated_harness",
+        "sanitizer": "address",
+        "backend": "wsl",
+        "sanitizer_evidence": true,
+        "summary": "ASan reproduced an out-of-bounds read when a valid non-zero buffer offset is applied twice",
+        "preconditions": {
+          "alloc_size": 8,
+          "offset": 4,
+          "length": 4,
+          "offset_plus_length_valid": true
+        },
+        "evidence": [
+          {
+            "kind": "asan",
+            "exit_code": 1,
+            "excerpt": "=================================================================\n==18318==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x768a5b300029 at pc 0x581e7c781c1f bp 0x7fff3a656b70 sp 0x7fff3a656b68\nREAD of size 1 at 0x768a5b300029 thread T0\n    #0 0x581e7c781c1e in main (<temporary-harness>/spdif_offset_harness+0x115c1e) (BuildId: 914013bb64db64952d175d8cb699c464e1be3ba6)\n    #1 0x7a8a5d62a600 in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:59:16\n    #2 0x7a8a5d62a717 in __libc_start_main csu/../csu/libc-start.c:360:3\n    #3 0x581e7c698364 in _start (<temporary-harness>/spdif_offset_harness+0x2c364) (BuildId: 914013bb64db64952d175d8cb699c464e1be3ba6)\n\nAddress 0x768a5b300029 is located in stack of thread T0 at offset 41 in frame\n    #0 0x581e7c781abf in main (<temporary-harness>/spdif_offset_harness+0x115abf) (BuildId: 914013bb64db64952d175d8cb699c464e1be3ba6)\n\n  This frame has 1 object(s):\n    [32, 40) 'data' <== Memory access at offset 41 overflows this variable\nHINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork\n      (longjmp and C++ exceptions *are* supported)\nSUMMARY: AddressSanitizer: stack-buffer-overflow (<temporary-harness>/spdif_offset_harness+0x115c1e) (BuildId: 914013bb64db64952d175d8cb699c464e1be3ba6) in main\nShadow bytes around the buggy address:\n  0x768a5b2ffd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x768a5b2ffe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x768a5b2ffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x768a5b2fff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x768a5b2fff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>0x768a5b300000: f1 f1 f1 f1 00[f3]f3 f3 00 00 00 00 00 00 00 00\n  0x768a5b300080: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x768a5b300100: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x768a5b300180: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x768a5b300200: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x768a5b300280: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==18318==ABORTING"
+          }
+        ],
+        "limitations": [
+          "isolated arithmetic reproduction; the Raspberry Pi target function was not linked or executed",
+          "a real producer path delivering non-zero MMAL_BUFFER_HEADER_T.offset remains to be proven"
+        ],
+        "candidate_id": "CAND-0056"
+      }
+    },
+    {
+      "candidate_id": "CAND-0057",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    },
+    {
+      "candidate_id": "CAND-0058",
+      "decision": "manual_review",
+      "reasons": [
+        "Claude verification is missing"
+      ],
+      "local_evidence_checks": {
+        "passed": true,
+        "failures": []
+      },
+      "independent_detector_count": 1,
+      "claude_verification": null
+    }
+  ],
+  "counts": {
+    "pass": 0,
+    "hold": 1,
+    "manual_review": 52,
+    "reject": 5
+  }
+}

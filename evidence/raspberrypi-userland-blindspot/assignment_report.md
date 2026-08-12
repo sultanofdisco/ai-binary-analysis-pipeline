@@ -85,6 +85,18 @@ An independent, contradiction-first validator that checks cited locations, reach
 
 CodeQL handles structural whole-repository detection. The LLM agents review semantic gaps, while Claude uses a stratified queue that reserves validation slots for CodeQL-no-alert BlindSpot findings.
 
+## Hold-Only Dynamic Validation
+
+- Mode: `execute`
+- Routed hold candidates: `1`
+- Executed: `1`
+- Isolated/target reproductions: `1`
+- Target-context confirmations: `0`
+
+| Candidate | Status | Scope | Sanitizer evidence |
+|---|---|---|---|
+| CAND-0056 | reproduced | isolated_harness | True |
+
 ## Candidate Verdicts
 
 | Candidate | Origin | Title | Detectors | Priority | Claude | Final gate |
@@ -1454,6 +1466,7 @@ Counter-evidence / missing proof:
 - Whether any real caller/pipeline configuration delivers buffers with in->offset != 0 to this spdif component (e.g., a preceding splitter/passthrough that partially consumes buffers)
 - The relationship between alloc_size and offset+length for buffers on this port, to confirm the extra +offset read actually escapes the allocation rather than staying within already-allocated slack
 - Whether in->offset itself is influenced by attacker-controlled container/stream data or is purely an internal buffer-management artifact (affects whether this is attacker-triggerable vs. only latent-defect)
+- isolated harness reproduced the defect, but target reachability remains unproven
 
 ### CAND-0057: Sample-rate mismatch path mutates port format and signals reconfiguration without setting the needs_configuring gate used to pause processing
 
@@ -1510,7 +1523,7 @@ Counter-evidence / missing proof:
 
 | Calls | Estimated input | Estimated output | Cache hits |
 |---:|---:|---:|---:|
-| 14 | 50036 | 15298 | 12 |
+| 14 | 50036 | 15334 | 14 |
 
 ## False-Positive Controls
 
@@ -1519,5 +1532,5 @@ Candidate locations and excerpts are checked against disk, independent detectors
 ## Limitations
 
 This run covers the three assignment batches listed above, not every function or source batch in the repository.
-A static `pass` remains a candidate for authorized dynamic reproduction; it is not proof of exploitability by itself.
+An isolated harness reproduction proves the local defect condition, not reachability in the target. Only target-context sanitizer evidence may promote a hold candidate.
 Token counts are deterministic character-based estimates and may differ from provider billing.

@@ -78,5 +78,21 @@
     "allow_single_detector_with_claude_accept": false,
     "allow_codeql_with_claude_accept": true,
     "minimum_codeql_precision_for_single_detector": "high"
+  },
+  "dynamic": {
+    "mode": "execute",
+    "sandbox_runner_command": [
+      "{python}",
+      "{project}\\scripts\\candidate_dynamic_runner.py"
+    ],
+    "environment": {
+      "ASAN_BACKEND": "auto"
+    },
+    "timeout_seconds": 120,
+    "max_candidates": 2,
+    "minimum_independent_detectors": 2,
+    "required_for_hold": true,
+    "network": "disabled",
+    "sanitizer": "address"
   }
 }
